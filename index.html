@@ -1,745 +1,126 @@
 
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Knack Mobile</title>
+  <meta name="theme-color" content="#142b49">
+  <meta name="description" content="Homecell mobile companion">
 
-    <!-- PWA -->
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#172B4D">
+  <title>Homecell</title>
 
-    <!-- Icons -->
-    <link rel="icon" href="./assets/icon-192.png">
-    <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-
-    <!-- Application CSS -->
-    <link rel="stylesheet" href="./style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 
-    <!-- APP HEADER -->
+  <!-- Loading screen -->
+  <section id="loading-section" class="screen loading-screen">
+    <div class="loading-content">
+      <div class="spinner-border" role="status"></div>
+      <p>Connecting to Homecell...</p>
+    </div>
+  </section>
+
+  <!-- Login screen -->
+  <section id="login-section" class="screen" hidden>
+    <div class="login-container">
+      <div class="brand-mark">H</div>
+      <h1>Homecell</h1>
+      <p>Welcome to your Homecell companion.</p>
+
+      <button
+        type="button"
+        class="btn btn-primary w-100"
+        onclick="KnackApp.login()">
+        Sign in
+      </button>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <section id="home-section" class="screen" hidden>
+
+    <!-- Header -->
     <header class="app-header">
-        <div class="header-inner">
-
-            <a class="brand"
-               href="#"
-               aria-label="Knack Mobile home"
-               onclick="KnackUI.navigate('home'); return false;">
-
-                <span class="brand-mark">K</span>
-
-                <span class="brand-copy">
-                    <strong>Knack Mobile</strong>
-                    <small>WORKSPACE</small>
-                </span>
-
-            </a>
-
-            <button
-                class="icon-button"
-                id="theme-toggle"
-                type="button"
-                aria-label="Switch colour theme"
-                title="Switch colour theme"
-            >
-                <span id="theme-icon">☾</span>
-            </button>
-
+      <div class="header-content">
+        <div class="brand">
+          <div class="brand-mark">H</div>
+          <div>
+            <div class="brand-name">Homecell</div>
+            <div class="brand-subtitle">Mobile companion</div>
+          </div>
         </div>
+
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle light and dark theme">
+          <span id="theme-icon">☾</span>
+        </button>
+      </div>
     </header>
 
-
-    <!-- MAIN APP -->
-    <main class="app-main">
-
-        <!-- LOADING -->
-        <section
-            id="loading-section"
-            data-show="KnackApp.isLoading()"
-        >
-            <div class="state-card">
-
-                <div class="loading-spinner"></div>
-
-                <h1>Connecting to Knack</h1>
-
-                <p id="login-message">
-                    Please wait while we connect your account.
-                </p>
-
-            </div>
-        </section>
-
-
-        <!-- LOGIN / ERROR -->
-        <section
-            id="login-section"
-            data-show="KnackApp.needsLogin()"
-            hidden
-        >
-            <div class="state-card">
-
-                <div class="state-icon">!</div>
-
-                <span class="eyebrow">ACCOUNT ACCESS</span>
-
-                <h1>Connection required</h1>
-
-                <p id="login-error">
-                    Please connect to your Knack account.
-                </p>
-
-                <button
-                    class="primary-button"
-                    onclick="KnackApp.login()"
-                >
-                    Connect to Knack
-                </button>
-
-            </div>
-        </section>
-
-
-        <!-- AUTHENTICATED APP -->
-        <section
-            id="home-section"
-            data-show="KnackApp.isConnected()"
-            hidden
-        >
-
-            <!-- HOME PANEL -->
-            <section class="app-panel active" id="panel-home">
-
-                <!-- WELCOME -->
-                <div class="welcome-heading">
-
-                    <div>
-                        <span class="eyebrow">YOUR WORKSPACE</span>
-
-                        <h1>Welcome back</h1>
-
-                        <p>What would you like to do today?</p>
-                    </div>
-
-                    <div class="profile-avatar">U</div>
-
-                </div>
-
-
-                <!-- HOMECELL ACTION TILES -->
-                <div class="homecell-tile-grid">
-
-                    <article class="homecell-tile">
-
-                        <div class="homecell-tile-icon blue">
-                            <span>＋</span>
-                        </div>
-
-                        <div class="homecell-tile-content">
-                            <h2>Submit a Homecell Report</h2>
-                            <p>Submit a new Homecell report.</p>
-                        </div>
-
-                        <span class="homecell-tile-arrow">›</span>
-
-                    </article>
-
-
-                    <article class="homecell-tile">
-
-                        <div class="homecell-tile-icon green">
-                            <span>▤</span>
-                        </div>
-
-                        <div class="homecell-tile-content">
-                            <h2>View Homecell Reports</h2>
-                            <p>Browse submitted Homecell reports.</p>
-                        </div>
-
-                        <span class="homecell-tile-arrow">›</span>
-
-                    </article>
-
-
-                    <article class="homecell-tile">
-
-                        <div class="homecell-tile-icon purple">
-                            <span>✓</span>
-                        </div>
-
-                        <div class="homecell-tile-content">
-                            <h2>View My Actions</h2>
-                            <p>See your assigned actions.</p>
-                        </div>
-
-                        <span class="homecell-tile-arrow">›</span>
-
-                    </article>
-
-                </div>
-
-
-                <!-- DASHBOARD WIDGETS -->
-                <div class="section-heading">
-
-                    <div>
-                        <span class="eyebrow">OVERVIEW</span>
-                        <h2>Your dashboard</h2>
-                    </div>
-
-                    <button
-                        class="text-button"
-                        id="refresh-button"
-                        type="button"
-                    >
-                        ↻ Refresh
-                    </button>
-
-                </div>
-
-
-                <div class="widget-grid">
-
-                    <article class="metric-card">
-
-                        <div class="metric-icon blue">▤</div>
-
-                        <span class="metric-label">My records</span>
-
-                        <strong class="metric-value">—</strong>
-
-                        <span class="metric-note">
-                            Awaiting Knack data
-                        </span>
-
-                    </article>
-
-
-                    <article class="metric-card">
-
-                        <div class="metric-icon green">★</div>
-
-                        <span class="metric-label">Favourites</span>
-
-                        <strong
-                            class="metric-value"
-                            id="favourite-count"
-                        >0</strong>
-
-                        <span class="metric-note">
-                            Saved items
-                        </span>
-
-                    </article>
-
-
-                    <article class="metric-card">
-
-                        <div class="metric-icon purple">◷</div>
-
-                        <span class="metric-label">Recent activity</span>
-
-                        <strong class="metric-value">—</strong>
-
-                        <span class="metric-note">
-                            Awaiting Knack data
-                        </span>
-
-                    </article>
-
-
-                    <article class="metric-card">
-
-                        <div class="metric-icon orange">✓</div>
-
-                        <span class="metric-label">Tasks</span>
-
-                        <strong class="metric-value">—</strong>
-
-                        <span class="metric-note">
-                            Awaiting Knack data
-                        </span>
-
-                    </article>
-
-                </div>
-
-            </section>
-
-
-            <!-- SEARCH PANEL -->
-            <section class="app-panel" id="panel-search" hidden>
-
-                <div class="page-heading">
-
-                    <span class="eyebrow">FIND INFORMATION</span>
-
-                    <h1>Search</h1>
-
-                    <p>
-                        Find records in your Knack workspace.
-                    </p>
-
-                </div>
-
-                <label class="search-field">
-
-                    <span>⌕</span>
-
-                    <input
-                        type="search"
-                        id="record-search"
-                        placeholder="Search records..."
-                        autocomplete="off"
-                    >
-
-                </label>
-
-                <div class="empty-card">
-
-                    <div class="empty-icon">⌕</div>
-
-                    <strong>Ready to search</strong>
-
-                    <p>
-                        Record search will be enabled when your
-                        Knack objects and fields are connected.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            <!-- FAVOURITES PANEL -->
-            <section class="app-panel" id="panel-favourites" hidden>
-
-                <div class="page-heading">
-
-                    <span class="eyebrow">YOUR SHORTCUTS</span>
-
-                    <h1>Favourites</h1>
-
-                    <p>
-                        Keep your most important records close.
-                    </p>
-
-                </div>
-
-                <div class="empty-card">
-
-                    <div class="empty-icon">★</div>
-
-                    <strong>No favourites yet</strong>
-
-                    <p>
-                        Records you favourite will appear here.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            <!-- ACTIVITY PANEL -->
-            <section class="app-panel" id="panel-activity" hidden>
-
-                <div class="page-heading">
-
-                    <span class="eyebrow">WORKSPACE UPDATES</span>
-
-                    <h1>Activity</h1>
-
-                    <p>
-                        Keep track of what's happening.
-                    </p>
-
-                </div>
-
-                <div class="empty-card">
-
-                    <div class="empty-icon">◷</div>
-
-                    <strong>No recent activity</strong>
-
-                    <p>
-                        Your Knack activity feed will appear here
-                        once connected.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            <!-- PROFILE PANEL -->
-            <section class="app-panel" id="panel-profile" hidden>
-
-                <div class="page-heading">
-
-                    <span class="eyebrow">ACCOUNT SETTINGS</span>
-
-                    <h1>Profile</h1>
-
-                    <p>
-                        Manage your app preferences.
-                    </p>
-
-                </div>
-
-
-                <div class="profile-card">
-
-                    <div class="profile-avatar large">U</div>
-
-                    <div>
-                        <strong>Knack user</strong>
-                        <p>Connected account</p>
-                    </div>
-
-                </div>
-
-
-                <div class="settings-list">
-
-                    <button
-                        class="settings-row"
-                        id="profile-theme-toggle"
-                        type="button"
-                    >
-
-                        <span class="settings-icon">◐</span>
-
-                        <span>
-                            <strong>Appearance</strong>
-                            <small>Switch light or dark mode</small>
-                        </span>
-
-                        <span class="action-arrow">›</span>
-
-                    </button>
-
-
-                    <div class="settings-row static-row">
-
-                        <span class="settings-icon">✓</span>
-
-                        <span>
-                            <strong>Connection</strong>
-                            <small>Knack authentication</small>
-                        </span>
-
-                        <span class="connection-badge">
-                            Connected
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-        </section>
+    <!-- Simple home screen -->
+    <main class="main-content">
+
+      <section class="welcome-section">
+        <p class="eyebrow">HOME</p>
+        <h1>Welcome</h1>
+        <p class="welcome-description">
+          Your Homecell companion.
+        </p>
+      </section>
 
     </main>
 
-
-    <!-- BOTTOM NAVIGATION -->
-    <nav
-        class="bottom-nav"
-        id="bottom-navigation"
-        aria-label="Main navigation"
-        hidden
-    >
-
-        <button class="nav-item active" data-page="home" type="button">
-            <span class="nav-icon">⌂</span>
-            <span>Home</span>
-        </button>
-
-        <button class="nav-item" data-page="search" type="button">
-            <span class="nav-icon">⌕</span>
-            <span>Search</span>
-        </button>
-
-        <button class="nav-item" data-page="favourites" type="button">
-            <span class="nav-icon">★</span>
-            <span>Saved</span>
-        </button>
-
-        <button class="nav-item" data-page="activity" type="button">
-            <span class="nav-icon">◷</span>
-            <span>Activity</span>
-        </button>
-
-        <button class="nav-item" data-page="profile" type="button">
-            <span class="nav-icon">◎</span>
-            <span>Profile</span>
-        </button>
-
-    </nav>
-
-
-    <!-- FOOTER -->
-    <footer class="app-footer">
-        <span>KNACK MOBILE</span>
-        <span>YOUR WORKSPACE</span>
-    </footer>
-
-
-    <!-- Bootstrap -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Application JavaScript -->
-    <script src="./app.js"></script>
-
-
-    <!-- UI CONTROLLER -->
-    <script>
-
-        const KnackUI = {
-
-            currentPage: "home",
-
-            pages: [
-                "home",
-                "search",
-                "favourites",
-                "activity",
-                "profile"
-            ],
-
-            navigate(page) {
-
-                if (!this.pages.includes(page)) {
-                    return;
-                }
-
-                this.currentPage = page;
-
-                document.querySelectorAll(".app-panel").forEach(panel => {
-
-                    panel.hidden =
-                        panel.id !== "panel-" + page;
-
-                });
-
-                document.querySelectorAll(".nav-item").forEach(button => {
-
-                    const active =
-                        button.dataset.page === page;
-
-                    button.classList.toggle("active", active);
-
-                    if (active) {
-                        button.setAttribute("aria-current", "page");
-                    } else {
-                        button.removeAttribute("aria-current");
-                    }
-
-                });
-
-                window.scrollTo({
-                    top: 0,
-                    behavior: "smooth"
-                });
-
-            },
-
-
-            updateAuthenticationDisplay() {
-
-                const connected =
-                    typeof KnackApp !== "undefined" &&
-                    KnackApp.isConnected();
-
-                document.getElementById("bottom-navigation").hidden =
-                    !connected;
-
-                document.querySelector(".app-footer").hidden =
-                    !connected;
-
-                if (connected) {
-                    this.navigate(this.currentPage);
-                }
-
-            },
-
-
-            init() {
-
-                document.querySelectorAll(".nav-item").forEach(button => {
-
-                    button.addEventListener("click", () => {
-
-                        this.navigate(button.dataset.page);
-
-                    });
-
-                });
-
-
-                this.loadTheme();
-
-
-                document.getElementById("theme-toggle")
-                    .addEventListener("click", () => {
-
-                        this.toggleTheme();
-
-                    });
-
-
-                document.getElementById("profile-theme-toggle")
-                    .addEventListener("click", () => {
-
-                        this.toggleTheme();
-
-                    });
-
-
-                document.getElementById("refresh-button")
-                    .addEventListener("click", () => {
-
-                        this.refresh();
-
-                    });
-
-
-                const originalSetStatus =
-                    KnackApp.setStatus.bind(KnackApp);
-
-
-                KnackApp.setStatus = (status) => {
-
-                    originalSetStatus(status);
-
-                    this.updateAuthenticationDisplay();
-
-                };
-
-
-                this.updateAuthenticationDisplay();
-
-            },
-
-
-            loadTheme() {
-
-                let theme = "light";
-
-                try {
-
-                    theme =
-                        localStorage.getItem("knack-theme") || "light";
-
-                } catch (error) {
-
-                    console.warn("Theme preference unavailable.");
-
-                }
-
-                this.setTheme(theme);
-
-            },
-
-
-            setTheme(theme) {
-
-                document.documentElement.dataset.theme = theme;
-
-                document.getElementById("theme-icon").textContent =
-                    theme === "dark" ? "☀" : "☾";
-
-                const themeMeta =
-                    document.querySelector(
-                        'meta[name="theme-color"]'
-                    );
-
-                if (themeMeta) {
-
-                    themeMeta.content =
-                        theme === "dark"
-                            ? "#111827"
-                            : "#172B4D";
-
-                }
-
-                try {
-
-                    localStorage.setItem("knack-theme", theme);
-
-                } catch (error) {
-
-                    console.warn(
-                        "Could not save theme preference."
-                    );
-
-                }
-
-            },
-
-
-            toggleTheme() {
-
-                const current =
-                    document.documentElement.dataset.theme;
-
-                this.setTheme(
-                    current === "dark" ? "light" : "dark"
-                );
-
-            },
-
-
-            refresh() {
-
-                const button =
-                    document.getElementById("refresh-button");
-
-                button.classList.add("is-refreshing");
-
-                button.textContent = "↻ Refreshing";
-
-                // Visual feedback only.
-                // Knack data refresh will be connected separately.
-
-                setTimeout(() => {
-
-                    button.classList.remove("is-refreshing");
-
-                    button.textContent = "↻ Refresh";
-
-                }, 700);
-
-            }
-
-        };
-
-
-        document.addEventListener("DOMContentLoaded", () => {
-
-            KnackUI.init();
-
-        });
-
-    </script>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./app.js"></script>
+
+  <script>
+    // Theme controls
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("homecell-theme", theme);
+      themeIcon.textContent = theme === "dark" ? "☀" : "☾";
+    }
+
+    const savedTheme = localStorage.getItem("homecell-theme") || "light";
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const currentTheme =
+        document.documentElement.getAttribute("data-theme");
+
+      applyTheme(currentTheme === "light" ? "dark" : "light");
+    });
+
+    // Register the PWA service worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .catch(error => {
+            console.error("Service worker registration failed:", error);
+          });
+      });
+    }
+  </script>
 
 </body>
 </html>
