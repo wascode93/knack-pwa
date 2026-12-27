@@ -163,7 +163,7 @@ const KnackApp = {
 	
 	        const data = await response.json();
 	
-	        const userName = data.session?.user?.name;
+	        const userName = data.session?.user?.name?.firstName;
 	
 	        const welcomeHeading =
 	            document.getElementById("welcome-heading");
