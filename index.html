@@ -57,7 +57,7 @@
             </div>
         </section>
 
-        <!-- Login -->
+        <!-- Authentication Error -->
         <section
             id="login-section"
             data-show="KnackApp.needsLogin()"
@@ -66,18 +66,15 @@
             <div class="card shadow-sm">
                 <div class="card-body text-center">
 
-                    <h2>Login required</h2>
+                    <h2>Connection problem</h2>
 
                     <p id="login-error">
-                        Please connect to your Knack account.
+                        Unable to connect to Knack.
                     </p>
 
-                    <button
-                        class="btn btn-primary"
-                        onclick="KnackApp.login()"
-                    >
-                        Connect to Knack
-                    </button>
+                    <p>
+                        Please refresh the app to try again.
+                    </p>
 
                 </div>
             </div>
