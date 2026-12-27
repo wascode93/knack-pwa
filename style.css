@@ -1,0 +1,77 @@
+
+/* =================================
+   KNACK MOBILE
+   Main Application Styles
+================================= */
+
+/* General page styling */
+
+body {
+    background-color: #f5f7fa;
+    font-family: Arial, sans-serif;
+    color: #212529;
+    margin: 0;
+    padding: 0;
+}
+
+/* Navigation bar */
+
+.navbar {
+    background-color: #0d6efd !important;
+    padding: 15px;
+}
+
+.navbar-brand {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* Main content */
+
+main {
+    min-height: 85vh;
+}
+
+/* Main heading */
+
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+/* Paragraphs */
+
+.lead {
+    color: #6c757d;
+    font-size: 16px;
+}
+
+/* Buttons */
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+}
+
+/* Application messages */
+
+#message {
+    font-weight: 600;
+    margin-top: 20px;
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 576px) {
+
+    h1 {
+        font-size: 24px;
+    }
+
+    main {
+        padding-top: 40px !important;
+    }
+
+}
