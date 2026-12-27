@@ -5,6 +5,7 @@
 ================================= */
 
 const KnackApp = {
+
     status: "loading",
 
     isLoading() {
@@ -17,7 +18,27 @@ const KnackApp = {
 
     needsLogin() {
         return this.status === "login";
+    },
+
+    updateDisplay() {
+
+        document.querySelectorAll("[data-show]").forEach(section => {
+
+            const condition = section.dataset.show;
+
+            section.hidden = !this[condition
+                .replace("()", "")
+                .replace("KnackApp.", "")]();
+
+        });
+
+    },
+
+    setStatus(newStatus) {
+        this.status = newStatus;
+        this.updateDisplay();
     }
+
 };
 
 document.addEventListener("DOMContentLoaded", async function () {
