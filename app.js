@@ -1,109 +1,59 @@
 
 /* =================================
    KNACK MOBILE
-   Main Application JavaScript
+   Authentication Only
 ================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
 
     // =================================
-    // 1. KNACK CONFIGURATION
+    // KNACK CONFIGURATION
     // =================================
 
     const KNACK_APP_ID = "YOUR_KNACK_APPLICATION_ID";
 
     const KNACK_CLIENT_ID = "YOUR_OAUTH_CLIENT_ID";
 
-    // Must exactly match the URI registered with Knack
     const REDIRECT_URI =
         "https://YOUR-USERNAME.github.io/knack-pwa/";
 
     const API_BASE = "https://api.knack.com/v1";
 
-    // Temporary example object and fields
-    // We will replace these with your actual values later.
-
-    const OBJECT_KEY = "object_1";
-
-    const FIELDS = [
-        { key: "field_1", label: "Name" },
-        { key: "field_2", label: "Email" }
-    ];
-
 
     // =================================
-    // 2. PAGE ELEMENTS
+    // PAGE ELEMENTS
     // =================================
-
-    const testButton =
-        document.getElementById("testButton");
-
-    const message =
-        document.getElementById("message");
-
-    const loginSection =
-        document.getElementById("login-section");
-
-    const appSection =
-        document.getElementById("app-section");
 
     const loginButton =
         document.getElementById("login-button");
 
-    const logoutButton =
-        document.getElementById("logout-button");
-
-    const loadRecordsButton =
-        document.getElementById("load-records-button");
-
-    const status =
-        document.getElementById("status");
+    const loginMessage =
+        document.getElementById("login-message");
 
 
     // =================================
-    // 3. SESSION VARIABLES
+    // SESSION
     // =================================
 
     let accessToken = null;
-    let refreshToken = null;
-    let refreshTimer = null;
 
 
     // =================================
-    // 4. MESSAGE FUNCTION
+    // MESSAGE
     // =================================
 
     function showMessage(text, type = "info") {
 
-        message.textContent = text;
+        loginMessage.textContent = text;
 
-        message.className = "alert alert-" + type;
-
-        message.classList.remove("d-none");
-
-    }
-
-
-    // =================================
-    // 5. ORIGINAL TEST BUTTON
-    // =================================
-
-    if (testButton) {
-
-        testButton.addEventListener("click", function () {
-
-            showMessage(
-                "Congratulations! Knack Mobile is working!",
-                "success"
-            );
-
-        });
+        loginMessage.className =
+            "mt-3 text-center text-" + type;
 
     }
 
 
     // =================================
-    // 6. PKCE HELPER FUNCTIONS
+    // PKCE HELPERS
     // =================================
 
     function base64UrlEncode(bytes) {
@@ -111,9 +61,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let binary = "";
 
         bytes.forEach(function (byte) {
-
             binary += String.fromCharCode(byte);
-
         });
 
         return btoa(binary)
@@ -152,17 +100,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // 7. START KNACK LOGIN
+    // START LOGIN
     // =================================
 
     async function login() {
 
         try {
 
-            showMessage(
-                "Preparing secure Knack login...",
-                "info"
-            );
+            loginButton.disabled = true;
+
+            showMessage("Preparing secure login...");
 
             const verifier = randomString(64);
 
@@ -171,7 +118,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const state = randomString(32);
 
-            // Save temporary PKCE values for the callback
             sessionStorage.setItem(
                 "knack_verifier",
                 verifier
@@ -198,7 +144,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
             });
 
-            // Redirect user to Knack's login page
             window.location.href =
                 API_BASE + "/oauth/authorize?" +
                 params.toString();
@@ -206,9 +151,11 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
 
             showMessage(
-                "Login could not start: " + error.message,
+                "Unable to start login: " + error.message,
                 "danger"
             );
+
+            loginButton.disabled = false;
 
         }
 
@@ -216,7 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // 8. HANDLE KNACK LOGIN CALLBACK
+    // HANDLE KNACK CALLBACK
     // =================================
 
     async function handleCallback() {
@@ -248,7 +195,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // No authorization code means this isn't a callback
         if (!code) return;
 
         const savedState =
@@ -257,22 +203,21 @@ document.addEventListener("DOMContentLoaded", function () {
         const verifier =
             sessionStorage.getItem("knack_verifier");
 
-        // Remove the authorization code from the address bar
         window.history.replaceState(
             {},
             document.title,
             REDIRECT_URI
         );
 
-        // Verify the callback
         if (
+            !verifier ||
             !savedState ||
-            returnedState !== savedState ||
-            !verifier
+            returnedState !== savedState
         ) {
 
-            sessionStorage.removeItem("knack_state");
             sessionStorage.removeItem("knack_verifier");
+
+            sessionStorage.removeItem("knack_state");
 
             showMessage(
                 "Login verification failed. Please try again.",
@@ -283,15 +228,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        sessionStorage.removeItem("knack_state");
         sessionStorage.removeItem("knack_verifier");
+
+        sessionStorage.removeItem("knack_state");
 
         try {
 
-            showMessage(
-                "Completing Knack login...",
-                "info"
-            );
+            showMessage("Completing Knack login...");
 
             const body = new URLSearchParams({
 
@@ -333,20 +276,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
             }
 
-            // Keep tokens in memory only
             accessToken = data.access_token;
-            refreshToken = data.refresh_token;
-
-            showApp();
-
-            scheduleTokenRefresh(
-                data.expires_in || 3600
-            );
 
             showMessage(
                 "Successfully signed in to Knack!",
                 "success"
             );
+
+            console.log(
+                "Knack authentication successful."
+            );
+
+            // Access token is available in memory
+            // We will use it to fetch records in the next step.
 
         } catch (error) {
 
@@ -355,192 +297,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 "danger"
             );
 
-        }
-
-    }
-
-
-    // =================================
-    // 9. SHOW AND HIDE APPLICATION
-    // =================================
-
-    function showApp() {
-
-        loginSection.hidden = true;
-
-        appSection.hidden = false;
-
-    }
-
-
-    function showLogin() {
-
-        loginSection.hidden = false;
-
-        appSection.hidden = true;
-
-    }
-
-
-    // =================================
-    // 10. REFRESH ACCESS TOKEN
-    // =================================
-
-    function scheduleTokenRefresh(expiresIn) {
-
-        clearTimeout(refreshTimer);
-
-        // Refresh five minutes before expiry
-        const delay = Math.max(
-            1000,
-            (expiresIn - 300) * 1000
-        );
-
-        refreshTimer = setTimeout(
-            refreshAccessToken,
-            delay
-        );
-
-    }
-
-
-    async function refreshAccessToken() {
-
-        if (!refreshToken) return;
-
-        try {
-
-            const body = new URLSearchParams({
-
-                grant_type: "refresh_token",
-
-                refresh_token: refreshToken,
-
-                client_id: KNACK_CLIENT_ID
-
-            });
-
-            const response = await fetch(
-                API_BASE + "/oauth/token",
-                {
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type":
-                            "application/x-www-form-urlencoded"
-                    },
-
-                    body: body.toString()
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data.error || "Token refresh failed"
-                );
-
-            }
-
-            // Knack rotates both tokens
-            accessToken = data.access_token;
-
-            refreshToken = data.refresh_token;
-
-            scheduleTokenRefresh(
-                data.expires_in || 3600
-            );
-
-        } catch (error) {
-
-            clearTimeout(refreshTimer);
-
-            accessToken = null;
-
-            refreshToken = null;
-
-            showLogin();
-
-            showMessage(
-                "Your session expired. Please sign in again.",
-                "warning"
-            );
-
-        }
-
-    }
-
-
-    // =================================
-    // 11. FETCH KNACK RECORDS
-    // =================================
-
-    async function loadRecords() {
-
-        if (!accessToken) {
-
-            showMessage(
-                "Please sign in before loading records.",
-                "warning"
-            );
-
-            return;
-
-        }
-
-        try {
-
-            status.textContent = "Loading records...";
-
-            loadRecordsButton.disabled = true;
-
-            const response = await fetch(
-                API_BASE +
-                "/objects/" +
-                OBJECT_KEY +
-                "/records",
-                {
-                    method: "GET",
-
-                    headers: {
-
-                        "Authorization":
-                            "Bearer " + accessToken,
-
-                        "X-Knack-Application-Id":
-                            KNACK_APP_ID
-
-                    }
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data.error || "Could not load records"
-                );
-
-            }
-
-            const records = data.records || [];
-
-            displayRecords(records);
-
-            status.textContent =
-                records.length + " records loaded.";
-
-        } catch (error) {
-
-            status.textContent =
-                "Error loading records: " + error.message;
-
         } finally {
 
-            loadRecordsButton.disabled = false;
+            loginButton.disabled = false;
 
         }
 
@@ -548,182 +307,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // 12. DISPLAY RECORDS IN TABLE
+    // BUTTON EVENT
     // =================================
 
-    function displayRecords(records) {
-
-        const table =
-            document.getElementById("records-table");
-
-        const thead = table.querySelector("thead");
-
-        const tbody = table.querySelector("tbody");
-
-        thead.replaceChildren();
-
-        tbody.replaceChildren();
-
-        // Create table headings
-        const headerRow = document.createElement("tr");
-
-        FIELDS.forEach(function (field) {
-
-            const th = document.createElement("th");
-
-            th.textContent = field.label;
-
-            headerRow.appendChild(th);
-
-        });
-
-        thead.appendChild(headerRow);
-
-        // Create table rows
-        records.forEach(function (record) {
-
-            const row = document.createElement("tr");
-
-            FIELDS.forEach(function (field) {
-
-                const td = document.createElement("td");
-
-                const value = record[field.key];
-
-                if (Array.isArray(value)) {
-
-                    td.textContent = value.map(function (item) {
-
-                        return typeof item === "object"
-                            ? item.identifier || item.name || ""
-                            : item;
-
-                    }).join(", ");
-
-                } else if (value == null) {
-
-                    td.textContent = "";
-
-                } else if (typeof value === "object") {
-
-                    td.textContent = JSON.stringify(value);
-
-                } else {
-
-                    td.textContent = String(value);
-
-                }
-
-                row.appendChild(td);
-
-            });
-
-            tbody.appendChild(row);
-
-        });
-
-    }
+    loginButton.addEventListener(
+        "click",
+        login
+    );
 
 
     // =================================
-    // 13. LOG OUT
-    // =================================
-
-    async function logout() {
-
-        clearTimeout(refreshTimer);
-
-        const token = accessToken;
-
-        accessToken = null;
-
-        refreshToken = null;
-
-        showLogin();
-
-        showMessage(
-            "You have logged out.",
-            "success"
-        );
-
-        if (token) {
-
-            const body = new URLSearchParams({
-
-                token: token,
-
-                client_id: KNACK_CLIENT_ID
-
-            });
-
-            try {
-
-                await fetch(
-                    API_BASE + "/oauth/revoke",
-                    {
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type":
-                                "application/x-www-form-urlencoded"
-                        },
-
-                        body: body.toString()
-                    }
-                );
-
-            } catch (error) {
-
-                console.error(
-                    "Token revocation failed:",
-                    error
-                );
-
-            }
-
-        }
-
-    }
-
-
-    // =================================
-    // 14. BUTTON EVENTS
-    // =================================
-
-    if (loginButton) {
-
-        loginButton.addEventListener(
-            "click",
-            login
-        );
-
-    }
-
-    if (logoutButton) {
-
-        logoutButton.addEventListener(
-            "click",
-            logout
-        );
-
-    }
-
-    if (loadRecordsButton) {
-
-        loadRecordsButton.addEventListener(
-            "click",
-            loadRecords
-        );
-
-    }
-
-
-    // =================================
-    // 15. CHECK FOR KNACK CALLBACK
+    // CHECK FOR LOGIN CALLBACK
     // =================================
 
     handleCallback();
-
 
 });
 
