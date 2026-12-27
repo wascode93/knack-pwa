@@ -1,12 +1,27 @@
 
 /* =================================
    KNACK MOBILE
-   Automatic Authentication
+   Application Controller
 ================================= */
 
 const KnackApp = {
 
+    // OAuth configuration
+    clientId: "6b31866481b8675220354cd7",
+
+    redirectUri: "https://wascode93.github.io/knack-pwa/",
+
+    apiBase: "https://api.knack.com/v1",
+
+    // Application state
     status: "loading",
+
+    accessToken: null,
+
+
+    /* =================================
+       DISPLAY CONDITIONS
+    ================================= */
 
     isLoading() {
         return this.status === "loading";
@@ -20,95 +35,72 @@ const KnackApp = {
         return this.status === "login";
     },
 
+
+    /* =================================
+       DISPLAY CONTROLLER
+    ================================= */
+
     updateDisplay() {
 
         document.querySelectorAll("[data-show]").forEach(section => {
 
             const condition = section.dataset.show;
 
-            section.hidden = !this[condition
-                .replace("()", "")
-                .replace("KnackApp.", "")]();
+            const match = condition.match(
+                /^KnackApp\.(isLoading|isConnected|needsLogin)\(\)$/
+            );
+
+            if (!match) {
+                return;
+            }
+
+            section.hidden = !this[match[1]]();
 
         });
 
     },
 
     setStatus(newStatus) {
+
         this.status = newStatus;
+
         this.updateDisplay();
-    }
 
-};
-
-document.addEventListener("DOMContentLoaded", async function () {
-
-    // =================================
-    // 1. KNACK CONFIGURATION
-    // =================================
-
-    const KNACK_CLIENT_ID =
-        "6b31866481b8675220354cd7";
-
-    const REDIRECT_URI =
-        "https://wascode93.github.io/knack-pwa";
-
-    const API_BASE =
-        "https://api.knack.com/v1";
+    },
 
 
-    // =================================
-    // 2. PAGE ELEMENTS
-    // =================================
+    /* =================================
+       MESSAGES
+    ================================= */
 
-    const loadingSection =
-        document.getElementById("loading-section");
+    setMessage(message) {
 
-    const homeSection =
-        document.getElementById("home-section");
+        const loadingMessage =
+            document.getElementById("login-message");
 
-    const loginMessage =
-        document.getElementById("login-message");
+        const loginError =
+            document.getElementById("login-error");
 
+        if (loadingMessage) {
+            loadingMessage.textContent = message;
+        }
 
-    // =================================
-    // 3. SESSION
-    // =================================
+        if (loginError) {
+            loginError.textContent = message;
+        }
 
-    let accessToken = null;
-
-
-    // =================================
-    // 4. PAGE DISPLAY
-    // =================================
-
-    function showLoading(message) {
-
-        loadingSection.hidden = false;
-        homeSection.hidden = true;
-
-        loginMessage.textContent = message;
-
-    }
+    },
 
 
-    function showHome() {
+    /* =================================
+       PKCE HELPERS
+    ================================= */
 
-        loadingSection.hidden = true;
-        homeSection.hidden = false;
-
-    }
-
-
-    // =================================
-    // 5. PKCE HELPERS
-    // =================================
-
-    function base64UrlEncode(bytes) {
+    base64UrlEncode(bytes) {
 
         let binary = "";
 
-        bytes.forEach(function (byte) {
+        bytes.forEach(byte => {
             binary += String.fromCharCode(byte);
         });
 
@@ -117,21 +109,18 @@ document.addEventListener("DOMContentLoaded", async function () {
             .replace(/\//g, "_")
             .replace(/=+$/, "");
 
-    }
+    },
 
+    randomString(length) {
 
-    function randomString(length) {
+        const bytes =
+            crypto.getRandomValues(new Uint8Array(length));
 
-        const bytes = crypto.getRandomValues(
-            new Uint8Array(length)
-        );
+        return this.base64UrlEncode(bytes);
 
-        return base64UrlEncode(bytes);
+    },
 
-    }
-
-
-    async function createCodeChallenge(verifier) {
+    async createCodeChallenge(verifier) {
 
         const data = new TextEncoder().encode(verifier);
 
@@ -140,29 +129,31 @@ document.addEventListener("DOMContentLoaded", async function () {
             data
         );
 
-        return base64UrlEncode(
+        return this.base64UrlEncode(
             new Uint8Array(digest)
         );
 
-    }
+    },
 
 
-    // =================================
-    // 6. START KNACK LOGIN
-    // =================================
+    /* =================================
+       LOGIN
+    ================================= */
 
-    async function login() {
+    async login() {
 
         try {
 
-            showLoading("Redirecting to Knack login...");
+            this.setStatus("loading");
 
-            const verifier = randomString(64);
+            this.setMessage("Redirecting to Knack login...");
+
+            const verifier = this.randomString(64);
 
             const challenge =
-                await createCodeChallenge(verifier);
+                await this.createCodeChallenge(verifier);
 
-            const state = randomString(32);
+            const state = this.randomString(32);
 
             sessionStorage.setItem(
                 "knack_verifier",
@@ -176,9 +167,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             const params = new URLSearchParams({
 
-                client_id: KNACK_CLIENT_ID,
+                client_id: this.clientId,
 
-                redirect_uri: REDIRECT_URI,
+                redirect_uri: this.redirectUri,
 
                 response_type: "code",
 
@@ -191,25 +182,24 @@ document.addEventListener("DOMContentLoaded", async function () {
             });
 
             window.location.href =
-                API_BASE + "/oauth/authorize?" +
-                params.toString();
+                this.apiBase + "/oauth/authorize?" + params.toString();
 
         } catch (error) {
 
-            showLoading(
-                "Unable to start login: " + error.message
-            );
+            this.setMessage(error.message);
+
+            this.setStatus("login");
 
         }
 
-    }
+    },
 
 
-    // =================================
-    // 7. HANDLE AUTHORIZATION CALLBACK
-    // =================================
+    /* =================================
+       OAUTH CALLBACK
+    ================================= */
 
-    async function handleCallback(code, state) {
+    async handleCallback(code, returnedState) {
 
         const verifier =
             sessionStorage.getItem("knack_verifier");
@@ -217,22 +207,19 @@ document.addEventListener("DOMContentLoaded", async function () {
         const savedState =
             sessionStorage.getItem("knack_state");
 
-        if (
-            !verifier ||
-            !savedState ||
-            state !== savedState
-        ) {
+        if (!verifier || !savedState || returnedState !== savedState) {
 
-            throw new Error(
-                "Login verification failed."
-            );
+            throw new Error("Login verification failed.");
 
         }
 
         sessionStorage.removeItem("knack_verifier");
+
         sessionStorage.removeItem("knack_state");
 
-        showLoading("Completing Knack authentication...");
+        this.setStatus("loading");
+
+        this.setMessage("Completing Knack authentication...");
 
         const body = new URLSearchParams({
 
@@ -240,22 +227,21 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             code: code,
 
-            redirect_uri: REDIRECT_URI,
+            redirect_uri: this.redirectUri,
 
-            client_id: KNACK_CLIENT_ID,
+            client_id: this.clientId,
 
             code_verifier: verifier
 
         });
 
         const response = await fetch(
-            API_BASE + "/oauth/token",
+            this.apiBase + "/oauth/token",
             {
                 method: "POST",
 
                 headers: {
-                    "Content-Type":
-                        "application/x-www-form-urlencoded"
+                    "Content-Type": "application/x-www-form-urlencoded"
                 },
 
                 body: body.toString()
@@ -274,107 +260,106 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         }
 
-        // Save tokens
-        accessToken = data.access_token;
+        if (!data.access_token || !data.refresh_token) {
+
+            throw new Error("Knack did not return the required tokens.");
+
+        }
+
+        this.accessToken = data.access_token;
 
         sessionStorage.setItem(
             "knack_refresh_token",
             data.refresh_token
         );
 
-        showHome();
+        this.setStatus("connected");
 
-        console.log("Knack authentication successful.");
-
-    }
+    },
 
 
-    // =================================
-    // 8. CHECK EXISTING SESSION
-    // =================================
+    /* =================================
+       REFRESH SESSION
+    ================================= */
 
-    async function checkSession() {
+    async refreshSession() {
 
         const savedRefreshToken =
             sessionStorage.getItem("knack_refresh_token");
 
-        // No saved session - start login
         if (!savedRefreshToken) {
 
-            await login();
+            this.setStatus("login");
 
             return;
 
         }
 
-        showLoading("Checking your session...");
+        this.setStatus("loading");
 
-        try {
+        this.setMessage("Checking your session...");
 
-            const body = new URLSearchParams({
+        const body = new URLSearchParams({
 
-                grant_type: "refresh_token",
+            grant_type: "refresh_token",
 
-                refresh_token: savedRefreshToken,
+            refresh_token: savedRefreshToken,
 
-                client_id: KNACK_CLIENT_ID
+            client_id: this.clientId
 
-            });
+        });
 
-            const response = await fetch(
-                API_BASE + "/oauth/token",
-                {
-                    method: "POST",
+        const response = await fetch(
+            this.apiBase + "/oauth/token",
+            {
+                method: "POST",
 
-                    headers: {
-                        "Content-Type":
-                            "application/x-www-form-urlencoded"
-                    },
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
 
-                    body: body.toString()
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data.error_description ||
-                    data.error ||
-                    "Session expired."
-                );
-
+                body: body.toString()
             }
+        );
 
-            // Update rotated tokens
-            accessToken = data.access_token;
+        const data = await response.json();
 
-            sessionStorage.setItem(
-                "knack_refresh_token",
-                data.refresh_token
+        if (!response.ok) {
+
+            throw new Error(
+                data.error_description ||
+                data.error ||
+                "Session expired."
             );
-
-            showHome();
-
-        } catch (error) {
-
-            sessionStorage.removeItem(
-                "knack_refresh_token"
-            );
-
-            await login();
 
         }
 
-    }
+        if (!data.access_token || !data.refresh_token) {
+
+            throw new Error("Knack did not return the required tokens.");
+
+        }
+
+        this.accessToken = data.access_token;
+
+        sessionStorage.setItem(
+            "knack_refresh_token",
+            data.refresh_token
+        );
+
+        this.setStatus("connected");
+
+    },
 
 
-    // =================================
-    // 9. INITIALISE APPLICATION
-    // =================================
+    /* =================================
+       APPLICATION INITIALIZATION
+    ================================= */
 
-    async function initialize() {
+    async init() {
+
+        // Set initial display
+        this.setStatus("loading");
 
         const params = new URLSearchParams(
             window.location.search
@@ -386,45 +371,45 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const oauthError = params.get("error");
 
-        // Handle OAuth error
+        // OAuth error
         if (oauthError) {
 
             window.history.replaceState(
                 {},
                 document.title,
-                REDIRECT_URI
+                this.redirectUri
             );
 
-            showLoading(
-                "Knack login failed: " + oauthError
-            );
+            this.setMessage("Knack login failed: " + oauthError);
+
+            this.setStatus("login");
 
             return;
 
         }
 
-        // Handle successful login redirect
+        // OAuth callback
         if (code) {
 
             window.history.replaceState(
                 {},
                 document.title,
-                REDIRECT_URI
+                this.redirectUri
             );
 
             try {
 
-                await handleCallback(code, state);
+                await this.handleCallback(code, state);
 
             } catch (error) {
 
-                sessionStorage.removeItem(
-                    "knack_refresh_token"
-                );
+                sessionStorage.removeItem("knack_refresh_token");
 
-                showLoading(
+                this.setMessage(
                     "Authentication failed: " + error.message
                 );
+
+                this.setStatus("login");
 
             }
 
@@ -432,24 +417,44 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         }
 
-        // Check existing session
-        await checkSession();
+        // Existing session
+        try {
+
+            await this.refreshSession();
+
+        } catch (error) {
+
+            sessionStorage.removeItem("knack_refresh_token");
+
+            this.setMessage(
+                "Session check failed. Please log in again."
+            );
+
+            this.setStatus("login");
+
+        }
 
     }
 
+};
 
-    // =================================
-    // 10. START APPLICATION
-    // =================================
 
-    initialize();
+/* =================================
+   START APPLICATION
+================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    KnackApp.updateDisplay();
+
+    KnackApp.init();
 
 });
 
 
-// =================================
-// REGISTER SERVICE WORKER
-// =================================
+/* =================================
+   SERVICE WORKER
+================================= */
 
 if ("serviceWorker" in navigator) {
 
@@ -457,16 +462,16 @@ if ("serviceWorker" in navigator) {
 
         navigator.serviceWorker.register("./service-worker.js")
 
-            .then(function (registration) {
+            .then(registration => {
 
                 console.log(
-                    "Service Worker registered successfully:",
+                    "Service Worker registered:",
                     registration.scope
                 );
 
             })
 
-            .catch(function (error) {
+            .catch(error => {
 
                 console.error(
                     "Service Worker registration failed:",
