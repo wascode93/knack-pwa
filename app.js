@@ -9,7 +9,7 @@ const KnackApp = {
     // OAuth configuration
     clientId: "6b31866481b8675220354cd7",
 
-    redirectUri: "https://wascode93.github.io/knack-pwa/",
+    redirectUri: "https://wascode93.github.io/knack-pwa",
 
     apiBase: "https://api.knack.com/v1",
 
