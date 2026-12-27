@@ -9,6 +9,7 @@ const KnackApp = {
     // OAuth configuration
     clientId: "6b31866481b8675220354cd7",
 
+    // Keep this exactly as registered with Knack
     redirectUri: "https://wascode93.github.io/knack-pwa",
 
     apiBase: "https://api.knack.com/v1",
@@ -186,7 +187,9 @@ const KnackApp = {
 
         } catch (error) {
 
-            this.setMessage(error.message);
+            this.setMessage(
+                "Unable to start Knack login: " + error.message
+            );
 
             this.setStatus("login");
 
@@ -262,7 +265,9 @@ const KnackApp = {
 
         if (!data.access_token || !data.refresh_token) {
 
-            throw new Error("Knack did not return the required tokens.");
+            throw new Error(
+                "Knack did not return the required tokens."
+            );
 
         }
 
@@ -287,9 +292,10 @@ const KnackApp = {
         const savedRefreshToken =
             sessionStorage.getItem("knack_refresh_token");
 
+        // No saved session: go directly to Knack login
         if (!savedRefreshToken) {
 
-            this.setStatus("login");
+            await this.login();
 
             return;
 
@@ -326,17 +332,26 @@ const KnackApp = {
 
         if (!response.ok) {
 
-            throw new Error(
+            const error = new Error(
                 data.error_description ||
                 data.error ||
                 "Session expired."
             );
 
+            error.requiresLogin =
+                response.status === 400 ||
+                response.status === 401 ||
+                data.error === "invalid_grant";
+
+            throw error;
+
         }
 
         if (!data.access_token || !data.refresh_token) {
 
-            throw new Error("Knack did not return the required tokens.");
+            throw new Error(
+                "Knack did not return the required tokens."
+            );
 
         }
 
@@ -358,7 +373,6 @@ const KnackApp = {
 
     async init() {
 
-        // Set initial display
         this.setStatus("loading");
 
         const params = new URLSearchParams(
@@ -371,7 +385,8 @@ const KnackApp = {
 
         const oauthError = params.get("error");
 
-        // OAuth error
+
+        // Knack returned an OAuth error
         if (oauthError) {
 
             window.history.replaceState(
@@ -380,7 +395,9 @@ const KnackApp = {
                 this.redirectUri
             );
 
-            this.setMessage("Knack login failed: " + oauthError);
+            this.setMessage(
+                "Knack login failed: " + oauthError
+            );
 
             this.setStatus("login");
 
@@ -388,7 +405,8 @@ const KnackApp = {
 
         }
 
-        // OAuth callback
+
+        // Knack returned an authorization code
         if (code) {
 
             window.history.replaceState(
@@ -417,20 +435,31 @@ const KnackApp = {
 
         }
 
-        // Existing session
+
+        // Check an existing session or automatically log in
         try {
 
             await this.refreshSession();
 
         } catch (error) {
 
-            sessionStorage.removeItem("knack_refresh_token");
+            if (error.requiresLogin) {
 
-            this.setMessage(
-                "Session check failed. Please log in again."
-            );
+                // Invalid or expired refresh token
+                sessionStorage.removeItem("knack_refresh_token");
 
-            this.setStatus("login");
+                await this.login();
+
+            } else {
+
+                // Network or unexpected error
+                this.setMessage(
+                    "Session check failed: " + error.message
+                );
+
+                this.setStatus("login");
+
+            }
 
         }
 
