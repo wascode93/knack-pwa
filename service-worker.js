@@ -7,7 +7,7 @@
 // Change this version when updating
 // your application files.
 
-const CACHE_NAME = "knack-mobile-v3";
+const CACHE_NAME = "knack-mobile";
 
 // Files to cache for offline access.
 
