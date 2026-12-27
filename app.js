@@ -7,21 +7,22 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // =================================
-    // KNACK CONFIGURATION
+    // 1. KNACK CONFIGURATION
     // =================================
 
-    const KNACK_APP_ID = "YOUR_KNACK_APPLICATION_ID";
+    const KNACK_CLIENT_ID =
+        "6b3179d9de37c2f05ea032af";
 
-    const KNACK_CLIENT_ID = "YOUR_OAUTH_CLIENT_ID";
-
+    // Replace with your actual GitHub Pages URL
     const REDIRECT_URI =
         "https://YOUR-USERNAME.github.io/knack-pwa/";
 
-    const API_BASE = "https://api.knack.com/v1";
+    const API_BASE =
+        "https://api.knack.com/v1";
 
 
     // =================================
-    // PAGE ELEMENTS
+    // 2. PAGE ELEMENTS
     // =================================
 
     const loginButton =
@@ -31,15 +32,12 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("login-message");
 
 
-    // =================================
-    // SESSION
-    // =================================
-
+    // Access token available for future API calls
     let accessToken = null;
 
 
     // =================================
-    // MESSAGE
+    // 3. MESSAGE FUNCTION
     // =================================
 
     function showMessage(text, type = "info") {
@@ -53,7 +51,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // PKCE HELPERS
+    // 4. PKCE FUNCTIONS
     // =================================
 
     function base64UrlEncode(bytes) {
@@ -100,7 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // START LOGIN
+    // 5. START LOGIN
     // =================================
 
     async function login() {
@@ -109,7 +107,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             loginButton.disabled = true;
 
-            showMessage("Preparing secure login...");
+            showMessage("Redirecting to Knack...", "info");
 
             const verifier = randomString(64);
 
@@ -118,6 +116,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const state = randomString(32);
 
+            // Store temporary authentication values
             sessionStorage.setItem(
                 "knack_verifier",
                 verifier
@@ -144,6 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             });
 
+            // Redirect to Knack authentication
             window.location.href =
                 API_BASE + "/oauth/authorize?" +
                 params.toString();
@@ -163,7 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // HANDLE KNACK CALLBACK
+    // 6. HANDLE LOGIN CALLBACK
     // =================================
 
     async function handleCallback() {
@@ -178,6 +178,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const oauthError = params.get("error");
 
+        // Check for authentication errors
         if (oauthError) {
 
             window.history.replaceState(
@@ -195,6 +196,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
+        // No authorization code means no callback
         if (!code) return;
 
         const savedState =
@@ -203,12 +205,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const verifier =
             sessionStorage.getItem("knack_verifier");
 
+        // Remove code from browser address
         window.history.replaceState(
             {},
             document.title,
             REDIRECT_URI
         );
 
+        // Validate OAuth state
         if (
             !verifier ||
             !savedState ||
@@ -234,7 +238,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            showMessage("Completing Knack login...");
+            showMessage(
+                "Completing Knack login...",
+                "info"
+            );
 
             const body = new URLSearchParams({
 
@@ -276,6 +283,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             }
 
+            // Save access token in memory
             accessToken = data.access_token;
 
             showMessage(
@@ -287,8 +295,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Knack authentication successful."
             );
 
-            // Access token is available in memory
-            // We will use it to fetch records in the next step.
+            // Access token is ready for future API calls.
 
         } catch (error) {
 
@@ -297,17 +304,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 "danger"
             );
 
-        } finally {
-
-            loginButton.disabled = false;
-
         }
 
     }
 
 
     // =================================
-    // BUTTON EVENT
+    // 7. LOGIN BUTTON
     // =================================
 
     loginButton.addEventListener(
@@ -317,7 +320,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // CHECK FOR LOGIN CALLBACK
+    // 8. CHECK FOR LOGIN CALLBACK
     // =================================
 
     handleCallback();
