@@ -4,101 +4,119 @@
 
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <meta name="theme-color" content="#0d6efd">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>Knack Mobile</title>
 
-    <!-- Bootstrap 5 -->
+    <!-- PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0d6efd">
+
+    <!-- App Icons -->
+    <link rel="icon" href="./assets/icon-192.png">
+    <link rel="apple-touch-icon" href="./assets/icon-192.png">
+
+    <!-- Bootstrap -->
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="./style.css">
-
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="./manifest.json">
-
-    <!-- Browser tab icon -->
-    <link rel="icon"
-          type="image/png"
-          sizes="192x192"
-          href="./assets/icon-192.png">
-
-    <!-- iPhone Home Screen icon -->
-    <link rel="apple-touch-icon"
-          href="./assets/icon-192.png">
-
 </head>
 
 <body>
 
     <!-- Navigation -->
     <nav class="navbar navbar-dark bg-primary">
-        <div class="container-fluid">
-
-            <span class="navbar-brand mb-0">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">
                 Knack Mobile
             </span>
-
         </div>
     </nav>
 
-
     <!-- Main Content -->
-    <main class="container py-5">
+    <main class="container py-4">
 
         <!-- Loading Section -->
-        <section id="loading-section"
-                 class="text-center">
+        <section
+            id="loading-section"
+            data-show="KnackApp.isLoading()"
+        >
+            <div class="text-center py-5">
 
-            <div class="spinner-border text-primary"
-                 role="status">
+                <div
+                    class="spinner-border text-primary"
+                    role="status"
+                >
+                    <span class="visually-hidden">
+                        Loading...
+                    </span>
+                </div>
+
+                <p class="mt-3" id="login-message">
+                    Connecting to Knack...
+                </p>
+
             </div>
-
-            <p class="mt-3" id="login-message">
-                Connecting to Knack...
-            </p>
-
         </section>
 
-
-        <!-- Home Section -->
-        <section id="home-section" hidden>
-
+        <!-- Login Section -->
+        <section
+            id="login-section"
+            data-show="KnackApp.needsLogin()"
+            hidden
+        >
             <div class="card shadow-sm">
+                <div class="card-body text-center">
 
-                <div class="card-body p-4 text-center">
+                    <h2 class="card-title">
+                        Login required
+                    </h2>
 
-                    <h1 class="mb-3">
-                        Welcome!
-                    </h1>
-
-                    <p class="lead">
-                        Your Knack mobile companion
-                        is ready.
+                    <p>
+                        Please connect to your Knack account.
                     </p>
 
-                    <p class="text-success">
-                        Successfully authenticated.
+                    <button
+                        class="btn btn-primary"
+                        onclick="KnackApp.login()"
+                    >
+                        Connect to Knack
+                    </button>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Home Section -->
+        <section
+            id="home-section"
+            data-show="KnackApp.isConnected()"
+            hidden
+        >
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h2 class="card-title">
+                        Welcome
+                    </h2>
+
+                    <p>
+                        You are connected to Knack.
                     </p>
 
                 </div>
-
             </div>
-
         </section>
 
     </main>
 
-
     <!-- Bootstrap JavaScript -->
     <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
     </script>
 
     <!-- Application JavaScript -->
