@@ -18,10 +18,10 @@
       rel="stylesheet">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="./style.css">
 
     <!-- PWA Manifest -->
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="./manifest.json">
 
     <!-- Browser tab icon -->
     <link rel="icon"
@@ -52,44 +52,40 @@
     <!-- Main Content -->
     <main class="container py-5">
 
-        <!-- Login Section -->
-        <section id="login-section">
+        <!-- Loading Section -->
+        <section id="loading-section"
+                 class="text-center">
 
-            <div class="row justify-content-center">
+            <div class="spinner-border text-primary"
+                 role="status">
+            </div>
 
-                <div class="col-12 col-md-6 col-lg-5">
+            <p class="mt-3" id="login-message">
+                Connecting to Knack...
+            </p>
 
-                    <div class="card shadow-sm">
+        </section>
 
-                        <div class="card-body p-4">
 
-                            <h2 class="text-center mb-3">
-                                Sign In
-                            </h2>
+        <!-- Home Section -->
+        <section id="home-section" hidden>
 
-                            <p class="text-muted text-center mb-4">
-                                Sign in securely with your Knack account.
-                            </p>
+            <div class="card shadow-sm">
 
-                            <button
-                                type="button"
-                                class="btn btn-primary w-100"
-                                id="login-button">
+                <div class="card-body p-4 text-center">
 
-                                Sign In with Knack
+                    <h1 class="mb-3">
+                        Welcome!
+                    </h1>
 
-                            </button>
+                    <p class="lead">
+                        Your Knack mobile companion
+                        is ready.
+                    </p>
 
-                            <div
-                                id="login-message"
-                                class="mt-3 text-center"
-                                role="status"
-                                aria-live="polite">
-                            </div>
-
-                        </div>
-
-                    </div>
+                    <p class="text-success">
+                        Successfully authenticated.
+                    </p>
 
                 </div>
 
@@ -106,7 +102,7 @@
     </script>
 
     <!-- Application JavaScript -->
-    <script src="app.js"></script>
+    <script src="./app.js"></script>
 
 </body>
 </html>
