@@ -139,7 +139,7 @@ const KnackApp = {
     },
 
 	/* =================================
-   USER DETAILS
+   		USER DETAILS
 	================================= */
 	
 	async loadUserDetails() {
@@ -151,8 +151,9 @@ const KnackApp = {
 	            {
 	                method: "GET",
 	                headers: {
-	                    "Authorization": `Bearer ${this.accessToken}`
-	                }
+					    "Authorization": `Bearer ${this.accessToken}`,
+					    "X-Knack-Application-Id": this.appId
+					}
 	            }
 	        );
 	
@@ -333,7 +334,7 @@ const KnackApp = {
             data.refresh_token
         );
 
-				await this.loadUserDetails();
+		await this.loadUserDetails();
 
         this.setStatus("connected");
 
@@ -419,7 +420,7 @@ const KnackApp = {
             data.refresh_token
         );
 
-				await this.loadUserDetails();
+		await this.loadUserDetails();
 
         this.setStatus("connected");
 
