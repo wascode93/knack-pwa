@@ -4,6 +4,22 @@
    Automatic Authentication
 ================================= */
 
+const KnackApp = {
+    status: "loading",
+
+    isLoading() {
+        return this.status === "loading";
+    },
+
+    isConnected() {
+        return this.status === "connected";
+    },
+
+    needsLogin() {
+        return this.status === "login";
+    }
+};
+
 document.addEventListener("DOMContentLoaded", async function () {
 
     // =================================
