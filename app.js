@@ -1,51 +1,70 @@
 
 /* =================================
    KNACK MOBILE
-   Authentication Only
+   Automatic Authentication
 ================================= */
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
 
     // =================================
     // 1. KNACK CONFIGURATION
     // =================================
 
-    const KNACK_CLIENT_ID = "6b31866481b8675220354cd7";
+    const KNACK_CLIENT_ID =
+        "6b31866481b8675220354cd7";
 
-    // Replace with your actual GitHub Pages URL
-    const REDIRECT_URI = "https://wascode93.github.io/knack-pwa";
+    const REDIRECT_URI =
+        "https://wascode93.github.io/knack-pwa/";
 
-    const API_BASE = "https://api.knack.com/v1";
+    const API_BASE =
+        "https://api.knack.com/v1";
+
 
     // =================================
     // 2. PAGE ELEMENTS
     // =================================
 
-    const loginButton =
-        document.getElementById("login-button");
+    const loadingSection =
+        document.getElementById("loading-section");
+
+    const homeSection =
+        document.getElementById("home-section");
 
     const loginMessage =
         document.getElementById("login-message");
 
-    // Access token available for future API calls
+
+    // =================================
+    // 3. SESSION
+    // =================================
+
     let accessToken = null;
 
+
     // =================================
-    // 3. MESSAGE FUNCTION
+    // 4. PAGE DISPLAY
     // =================================
 
-    function showMessage(text, type = "info") {
+    function showLoading(message) {
 
-        loginMessage.textContent = text;
+        loadingSection.hidden = false;
+        homeSection.hidden = true;
 
-        loginMessage.className =
-            "mt-3 text-center text-" + type;
+        loginMessage.textContent = message;
+
+    }
+
+
+    function showHome() {
+
+        loadingSection.hidden = true;
+        homeSection.hidden = false;
 
     }
 
 
     // =================================
-    // 4. PKCE FUNCTIONS
+    // 5. PKCE HELPERS
     // =================================
 
     function base64UrlEncode(bytes) {
@@ -92,16 +111,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // 5. START LOGIN
+    // 6. START KNACK LOGIN
     // =================================
 
     async function login() {
 
         try {
 
-            loginButton.disabled = true;
-
-            showMessage("Redirecting to Knack...", "info");
+            showLoading("Redirecting to Knack login...");
 
             const verifier = randomString(64);
 
@@ -110,7 +127,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const state = randomString(32);
 
-            // Store temporary authentication values
             sessionStorage.setItem(
                 "knack_verifier",
                 verifier
@@ -137,19 +153,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             });
 
-            // Redirect to Knack authentication
             window.location.href =
                 API_BASE + "/oauth/authorize?" +
                 params.toString();
 
         } catch (error) {
 
-            showMessage(
-                "Unable to start login: " + error.message,
-                "danger"
+            showLoading(
+                "Unable to start login: " + error.message
             );
-
-            loginButton.disabled = false;
 
         }
 
@@ -157,97 +169,118 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // 6. HANDLE LOGIN CALLBACK
+    // 7. HANDLE AUTHORIZATION CALLBACK
     // =================================
 
-    async function handleCallback() {
-
-        const params = new URLSearchParams(
-            window.location.search
-        );
-
-        const code = params.get("code");
-
-        const returnedState = params.get("state");
-
-        const oauthError = params.get("error");
-
-        // Check for authentication errors
-        if (oauthError) {
-
-            window.history.replaceState(
-                {},
-                document.title,
-                REDIRECT_URI
-            );
-
-            showMessage(
-                "Knack login failed: " + oauthError,
-                "danger"
-            );
-
-            return;
-
-        }
-
-        // No authorization code means no callback
-        if (!code) return;
-
-        const savedState =
-            sessionStorage.getItem("knack_state");
+    async function handleCallback(code, state) {
 
         const verifier =
             sessionStorage.getItem("knack_verifier");
 
-        // Remove code from browser address
-        window.history.replaceState(
-            {},
-            document.title,
-            REDIRECT_URI
-        );
+        const savedState =
+            sessionStorage.getItem("knack_state");
 
-        // Validate OAuth state
         if (
             !verifier ||
             !savedState ||
-            returnedState !== savedState
+            state !== savedState
         ) {
 
-            sessionStorage.removeItem("knack_verifier");
-
-            sessionStorage.removeItem("knack_state");
-
-            showMessage(
-                "Login verification failed. Please try again.",
-                "danger"
+            throw new Error(
+                "Login verification failed."
             );
+
+        }
+
+        sessionStorage.removeItem("knack_verifier");
+        sessionStorage.removeItem("knack_state");
+
+        showLoading("Completing Knack authentication...");
+
+        const body = new URLSearchParams({
+
+            grant_type: "authorization_code",
+
+            code: code,
+
+            redirect_uri: REDIRECT_URI,
+
+            client_id: KNACK_CLIENT_ID,
+
+            code_verifier: verifier
+
+        });
+
+        const response = await fetch(
+            API_BASE + "/oauth/token",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/x-www-form-urlencoded"
+                },
+
+                body: body.toString()
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error_description ||
+                data.error ||
+                "Authentication failed."
+            );
+
+        }
+
+        // Save tokens
+        accessToken = data.access_token;
+
+        sessionStorage.setItem(
+            "knack_refresh_token",
+            data.refresh_token
+        );
+
+        showHome();
+
+        console.log("Knack authentication successful.");
+
+    }
+
+
+    // =================================
+    // 8. CHECK EXISTING SESSION
+    // =================================
+
+    async function checkSession() {
+
+        const savedRefreshToken =
+            sessionStorage.getItem("knack_refresh_token");
+
+        // No saved session - start login
+        if (!savedRefreshToken) {
+
+            await login();
 
             return;
 
         }
 
-        sessionStorage.removeItem("knack_verifier");
-
-        sessionStorage.removeItem("knack_state");
+        showLoading("Checking your session...");
 
         try {
 
-            showMessage(
-                "Completing Knack login...",
-                "info"
-            );
-
             const body = new URLSearchParams({
 
-                grant_type: "authorization_code",
+                grant_type: "refresh_token",
 
-                code: code,
+                refresh_token: savedRefreshToken,
 
-                redirect_uri: REDIRECT_URI,
-
-                client_id: KNACK_CLIENT_ID,
-
-                code_verifier: verifier
+                client_id: KNACK_CLIENT_ID
 
             });
 
@@ -272,31 +305,28 @@ document.addEventListener("DOMContentLoaded", function () {
                 throw new Error(
                     data.error_description ||
                     data.error ||
-                    "Token exchange failed"
+                    "Session expired."
                 );
 
             }
 
-            // Save access token in memory
+            // Update rotated tokens
             accessToken = data.access_token;
 
-            showMessage(
-                "Successfully signed in to Knack!",
-                "success"
+            sessionStorage.setItem(
+                "knack_refresh_token",
+                data.refresh_token
             );
 
-            console.log(
-                "Knack authentication successful."
-            );
-
-            // Access token is ready for future API calls.
+            showHome();
 
         } catch (error) {
 
-            showMessage(
-                "Login error: " + error.message,
-                "danger"
+            sessionStorage.removeItem(
+                "knack_refresh_token"
             );
+
+            await login();
 
         }
 
@@ -304,20 +334,78 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =================================
-    // 7. LOGIN BUTTON
+    // 9. INITIALISE APPLICATION
     // =================================
 
-    loginButton.addEventListener(
-        "click",
-        login
-    );
+    async function initialize() {
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const code = params.get("code");
+
+        const state = params.get("state");
+
+        const oauthError = params.get("error");
+
+        // Handle OAuth error
+        if (oauthError) {
+
+            window.history.replaceState(
+                {},
+                document.title,
+                REDIRECT_URI
+            );
+
+            showLoading(
+                "Knack login failed: " + oauthError
+            );
+
+            return;
+
+        }
+
+        // Handle successful login redirect
+        if (code) {
+
+            window.history.replaceState(
+                {},
+                document.title,
+                REDIRECT_URI
+            );
+
+            try {
+
+                await handleCallback(code, state);
+
+            } catch (error) {
+
+                sessionStorage.removeItem(
+                    "knack_refresh_token"
+                );
+
+                showLoading(
+                    "Authentication failed: " + error.message
+                );
+
+            }
+
+            return;
+
+        }
+
+        // Check existing session
+        await checkSession();
+
+    }
 
 
     // =================================
-    // 8. CHECK FOR LOGIN CALLBACK
+    // 10. START APPLICATION
     // =================================
 
-    handleCallback();
+    initialize();
 
 });
 
