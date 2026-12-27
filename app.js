@@ -10,16 +10,12 @@ document.addEventListener("DOMContentLoaded", function () {
     // 1. KNACK CONFIGURATION
     // =================================
 
-    const KNACK_CLIENT_ID =
-        "6b3179d9de37c2f05ea032af";
+    const KNACK_CLIENT_ID = "6b3179d9de37c2f05ea032af";
 
     // Replace with your actual GitHub Pages URL
-    const REDIRECT_URI =
-        "https://YOUR-USERNAME.github.io/knack-pwa/";
+    const REDIRECT_URI = "https://wascode93.github.io/knack-pwa";
 
-    const API_BASE =
-        "https://api.knack.com/v1";
-
+    const API_BASE = "https://api.knack.com/v1";
 
     // =================================
     // 2. PAGE ELEMENTS
@@ -31,10 +27,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const loginMessage =
         document.getElementById("login-message");
 
-
     // Access token available for future API calls
     let accessToken = null;
-
 
     // =================================
     // 3. MESSAGE FUNCTION
