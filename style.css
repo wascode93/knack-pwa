@@ -5,9 +5,7 @@
 ========================================= */
 
 
-/* =========================================
-   1. COLOUR VARIABLES
-========================================= */
+/* 1. LIGHT THEME */
 
 :root {
     color-scheme: light;
@@ -38,9 +36,7 @@
 }
 
 
-/* =========================================
-   2. DARK THEME
-========================================= */
+/* 2. DARK THEME */
 
 :root[data-theme="dark"] {
     color-scheme: dark;
@@ -71,9 +67,7 @@
 }
 
 
-/* =========================================
-   3. GLOBAL STYLES
-========================================= */
+/* 3. GLOBAL */
 
 * {
     box-sizing: border-box;
@@ -87,6 +81,7 @@ html {
 body {
     margin: 0;
     min-height: 100vh;
+
     background: var(--page);
     color: var(--text);
 
@@ -114,10 +109,7 @@ button {
 }
 
 
-/* =========================================
-   4. HEADER
-   Consistent navy in both themes
-========================================= */
+/* 4. HEADER */
 
 .app-header {
     position: sticky;
@@ -211,9 +203,7 @@ button {
 }
 
 
-/* =========================================
-   5. MAIN LAYOUT
-========================================= */
+/* 5. MAIN LAYOUT */
 
 .app-main {
     width: 100%;
@@ -242,9 +232,7 @@ button {
 }
 
 
-/* =========================================
-   6. TYPOGRAPHY
-========================================= */
+/* 6. TYPOGRAPHY */
 
 .eyebrow {
     color: var(--blue);
@@ -287,9 +275,7 @@ p {
 }
 
 
-/* =========================================
-   7. WELCOME HEADER
-========================================= */
+/* 7. WELCOME */
 
 .welcome-heading {
     display: flex;
@@ -325,65 +311,95 @@ p {
 }
 
 
-/* =========================================
-   8. SEARCH SHORTCUT
-========================================= */
+/* 8. HOMECELL ACTION TILES */
 
-.search-shortcut {
-    width: 100%;
-    min-height: 53px;
+.homecell-tile-grid {
+    display: grid;
+    grid-template-columns: 1fr;
 
-    padding: 0 15px;
+    gap: 14px;
 
+    margin: 25px 0 35px;
+}
+
+.homecell-tile {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
+
+    min-height: 100px;
+    padding: 20px;
 
     border: 1px solid var(--border);
-    border-radius: 13px;
+    border-radius: 15px;
 
     background: var(--surface);
-    color: var(--muted);
-
-    text-align: left;
-    font-size: 13px;
-
-    cursor: pointer;
 
     box-shadow: var(--shadow);
 
     transition:
         border-color .2s ease,
-        transform .2s ease;
+        transform .2s ease,
+        box-shadow .2s ease;
 }
 
-.search-shortcut:hover {
+.homecell-tile:hover {
     border-color: var(--blue);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
 }
 
-.search-symbol {
+.homecell-tile-icon {
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 13px;
+
     font-size: 24px;
+    font-weight: 700;
+}
+
+.homecell-tile-icon.blue {
+    background: var(--blue-soft);
     color: var(--blue);
 }
 
-.shortcut-key {
-    margin-left: auto;
+.homecell-tile-icon.green {
+    background: var(--green-soft);
+    color: var(--green);
+}
 
-    padding: 4px 7px;
+.homecell-tile-icon.purple {
+    background: var(--purple-soft);
+    color: var(--purple);
+}
 
-    border-radius: 6px;
+.homecell-tile-content {
+    flex: 1;
+    min-width: 0;
+}
 
-    background: var(--surface-soft);
+.homecell-tile-content h2 {
+    margin: 0 0 5px;
+    font-size: 15px;
+}
+
+.homecell-tile-content p {
+    font-size: 12px;
+}
+
+.homecell-tile-arrow {
     color: var(--muted);
-
-    font-size: 10px;
+    font-size: 25px;
+    flex-shrink: 0;
 }
 
 
-/* =========================================
-   9. SECTION HEADINGS
-========================================= */
+/* 9. SECTION HEADINGS */
 
 .section-heading {
     display: flex;
@@ -410,9 +426,7 @@ p {
 }
 
 
-/* =========================================
-   10. DASHBOARD WIDGETS
-========================================= */
+/* 10. DASHBOARD WIDGETS */
 
 .widget-grid {
     display: grid;
@@ -500,133 +514,7 @@ p {
 }
 
 
-/* =========================================
-   11. QUICK ACTIONS
-========================================= */
-
-.quick-actions {
-    display: grid;
-    gap: 10px;
-}
-
-.action-card {
-    width: 100%;
-
-    padding: 15px;
-
-    display: flex;
-    align-items: center;
-    gap: 13px;
-
-    border: 1px solid var(--border);
-    border-radius: 13px;
-
-    background: var(--surface);
-
-    text-align: left;
-
-    box-shadow: var(--shadow);
-
-    cursor: pointer;
-
-    transition:
-        border-color .2s ease,
-        transform .2s ease;
-}
-
-.action-card:hover {
-    border-color: var(--blue);
-    transform: translateY(-1px);
-}
-
-.action-icon {
-    width: 39px;
-    height: 39px;
-
-    display: grid;
-    place-items: center;
-
-    border-radius: 11px;
-
-    background: var(--blue-soft);
-    color: var(--blue);
-
-    font-size: 22px;
-}
-
-.action-card strong,
-.action-card small {
-    display: block;
-}
-
-.action-card strong {
-    color: var(--text);
-    font-size: 13px;
-}
-
-.action-card small {
-    margin-top: 3px;
-
-    color: var(--muted);
-
-    font-size: 11px;
-}
-
-.action-arrow {
-    margin-left: auto;
-
-    color: var(--muted);
-
-    font-size: 23px;
-}
-
-
-/* =========================================
-   12. EMPTY STATES
-========================================= */
-
-.empty-card {
-    padding: 28px 20px;
-
-    border: 1px dashed var(--border);
-    border-radius: 14px;
-
-    background: var(--surface);
-
-    text-align: center;
-}
-
-.empty-icon {
-    width: 45px;
-    height: 45px;
-
-    margin: 0 auto 12px;
-
-    display: grid;
-    place-items: center;
-
-    border-radius: 14px;
-
-    background: var(--blue-soft);
-    color: var(--blue);
-
-    font-size: 23px;
-}
-
-.empty-card strong {
-    display: block;
-
-    margin-bottom: 5px;
-
-    color: var(--text);
-
-    font-size: 13px;
-}
-
-
-/* =========================================
-   13. SEARCH PAGE
-========================================= */
+/* 11. SEARCH PAGE */
 
 .page-heading {
     margin: 5px 0 25px;
@@ -676,9 +564,48 @@ p {
 }
 
 
-/* =========================================
-   14. PROFILE PAGE
-========================================= */
+/* 12. EMPTY STATES */
+
+.empty-card {
+    padding: 28px 20px;
+
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+
+    background: var(--surface);
+
+    text-align: center;
+}
+
+.empty-icon {
+    width: 45px;
+    height: 45px;
+
+    margin: 0 auto 12px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 14px;
+
+    background: var(--blue-soft);
+    color: var(--blue);
+
+    font-size: 23px;
+}
+
+.empty-card strong {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: var(--text);
+
+    font-size: 13px;
+}
+
+
+/* 13. PROFILE */
 
 .profile-card {
     display: flex;
@@ -784,9 +711,7 @@ p {
 }
 
 
-/* =========================================
-   15. BOTTOM NAVIGATION
-========================================= */
+/* 14. BOTTOM NAVIGATION */
 
 .bottom-nav {
     position: fixed;
@@ -851,9 +776,7 @@ p {
 }
 
 
-/* =========================================
-   16. LOADING AND LOGIN
-========================================= */
+/* 15. AUTHENTICATION STATES */
 
 .state-card {
     max-width: 450px;
@@ -934,9 +857,7 @@ p {
 }
 
 
-/* =========================================
-   17. FOOTER
-========================================= */
+/* 16. FOOTER */
 
 .app-footer {
     padding: 16px 22px;
@@ -953,9 +874,7 @@ p {
 }
 
 
-/* =========================================
-   18. REFRESH FEEDBACK
-========================================= */
+/* 17. REFRESH FEEDBACK */
 
 .is-refreshing {
     opacity: .55;
@@ -963,9 +882,7 @@ p {
 }
 
 
-/* =========================================
-   19. DESKTOP RESPONSIVE
-========================================= */
+/* 18. DESKTOP RESPONSIVE */
 
 @media (min-width: 700px) {
 
@@ -973,14 +890,25 @@ p {
         padding-top: 42px;
     }
 
+    .homecell-tile-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .homecell-tile {
+        align-items: flex-start;
+        flex-direction: column;
+
+        min-height: 175px;
+    }
+
+    .homecell-tile-arrow {
+        align-self: flex-end;
+    }
+
     .widget-grid {
         grid-template-columns:
             repeat(4, minmax(0, 1fr));
-    }
-
-    .quick-actions {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
     }
 
     .bottom-nav {
@@ -1000,9 +928,7 @@ p {
 }
 
 
-/* =========================================
-   20. MOBILE RESPONSIVE
-========================================= */
+/* 19. MOBILE RESPONSIVE */
 
 @media (max-width: 576px) {
 
@@ -1017,6 +943,20 @@ p {
 
     .welcome-heading {
         margin-bottom: 20px;
+    }
+
+    .homecell-tile-grid {
+        gap: 12px;
+        margin: 22px 0 30px;
+    }
+
+    .homecell-tile {
+        min-height: 90px;
+        padding: 16px;
+    }
+
+    .homecell-tile-content h2 {
+        font-size: 14px;
     }
 
     .metric-card {
@@ -1044,9 +984,7 @@ p {
 }
 
 
-/* =========================================
-   21. ACCESSIBILITY
-========================================= */
+/* 20. ACCESSIBILITY */
 
 button:focus-visible,
 a:focus-visible,
