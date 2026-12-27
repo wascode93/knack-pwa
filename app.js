@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // 1. KNACK CONFIGURATION
     // =================================
 
-    const KNACK_CLIENT_ID = "6b3179d9de37c2f05ea032af";
+    const KNACK_CLIENT_ID = "6b31866481b8675220354cd7";
 
     // Replace with your actual GitHub Pages URL
     const REDIRECT_URI = "https://wascode93.github.io/knack-pwa";
