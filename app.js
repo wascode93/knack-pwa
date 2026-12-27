@@ -9,6 +9,8 @@ const KnackApp = {
     // OAuth configuration
     clientId: "6b31866481b8675220354cd7",
 
+    appId: "6888ed5c78a3cf0289eb4d70",
+
     // Keep this exactly as registered with Knack
     redirectUri: "https://wascode93.github.io/knack-pwa",
 
@@ -136,6 +138,59 @@ const KnackApp = {
 
     },
 
+	/* =================================
+   USER DETAILS
+	================================= */
+	
+	async loadUserDetails() {
+	
+	    try {
+	
+	        const response = await fetch(
+	            `${this.apiBase}/live-app/${this.appId}/session`,
+	            {
+	                method: "GET",
+	                headers: {
+	                    "Authorization": `Bearer ${this.accessToken}`
+	                }
+	            }
+	        );
+	
+	        if (!response.ok) {
+	            throw new Error("Unable to retrieve user session.");
+	        }
+	
+	        const data = await response.json();
+	
+	        const userName = data.session?.user?.name;
+	
+	        const welcomeHeading =
+	            document.getElementById("welcome-heading");
+	
+	        if (welcomeHeading) {
+	
+	            welcomeHeading.textContent = userName
+	                ? `Welcome back, ${userName}!`
+	                : "Welcome back!";
+	
+	        }
+	
+	        console.log("Knack user details loaded.");
+	
+	    } catch (error) {
+	
+	        console.error("Unable to load user details:", error);
+	
+	        const welcomeHeading =
+	            document.getElementById("welcome-heading");
+	
+	        if (welcomeHeading) {
+	            welcomeHeading.textContent = "Welcome back!";
+	        }
+	
+	    }
+	
+	},
 
     /* =================================
        LOGIN
@@ -278,6 +333,8 @@ const KnackApp = {
             data.refresh_token
         );
 
+				await this.loadUserDetails();
+
         this.setStatus("connected");
 
     },
@@ -361,6 +418,8 @@ const KnackApp = {
             "knack_refresh_token",
             data.refresh_token
         );
+
+				await this.loadUserDetails();
 
         this.setStatus("connected");
 
