@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         "6b31866481b8675220354cd7";
 
     const REDIRECT_URI =
-        "https://wascode93.github.io/knack-pwa/";
+        "https://wascode93.github.io/knack-pwa";
 
     const API_BASE =
         "https://api.knack.com/v1";
