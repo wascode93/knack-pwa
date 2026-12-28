@@ -572,33 +572,38 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 /* =================================
-   SERVICE WORKER
+   DEVELOPMENT CACHE DISABLED
 ================================= */
 
+// Unregister this PWA's service worker and clear its old app caches.
+// This is temporary while the application is under active development.
+
 if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+        try {
+            const registrations = await navigator.serviceWorker.getRegistrations();
 
-    window.addEventListener("load", function () {
+            await Promise.all(
+                registrations
+                    .filter(registration =>
+                        registration.scope.includes("/knack-pwa/")
+                    )
+                    .map(registration => registration.unregister())
+            );
 
-        navigator.serviceWorker.register("./service-worker.js")
+            if ("caches" in window) {
+                const cacheNames = await caches.keys();
 
-            .then(registration => {
-
-                console.log(
-                    "Service Worker registered:",
-                    registration.scope
+                await Promise.all(
+                    cacheNames
+                        .filter(cacheName => cacheName.startsWith("knack-mobile-"))
+                        .map(cacheName => caches.delete(cacheName))
                 );
+            }
 
-            })
-
-            .catch(error => {
-
-                console.error(
-                    "Service Worker registration failed:",
-                    error
-                );
-
-            });
-
+            console.log("PWA service worker and application caches disabled for development.");
+        } catch (error) {
+            console.error("Could not disable PWA caching:", error);
+        }
     });
-
 }

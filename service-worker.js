@@ -1,125 +1,27 @@
+/*
+ * PWA caching is temporarily disabled during development.
+ *
+ * This file unregisters any previously installed service worker
+ * and removes the old application caches. No files are cached.
+ */
 
-/* =================================
-   KNACK MOBILE
-   Service Worker
-================================= */
-
-// Change this version when updating
-// your application files.
-
-const CACHE_NAME = "knack-mobile-v10";
-
-// Files to cache for offline access.
-
-const APP_FILES = [
-    "./",
-    "./index.html",
-    "./pages/homecells.html",
-    "./pages/new-homecell-report.html",
-    "./pages/homecell-reports.html",
-    "./js/homecell-data.js",
-    "./js/homecells.js",
-    "./js/new-homecell-report.js",
-    "./js/homecell-reports.js",
-    "./style.css",
-    "./css/new-homecell-report.css",
-    "./js/app.js",
-    "./css/header.css",
-    "./components/header.html",
-    "./js/header.js",
-    "./manifest.json",
-    "./assets/icon-192.png",
-    "./assets/icon-512.png"
-];
-
-
-// INSTALL EVENT
-// Save application files in the cache.
-
-self.addEventListener("install", function (event) {
-
-    event.waitUntil(
-
-        caches.open(CACHE_NAME).then(function (cache) {
-
-            return cache.addAll(APP_FILES);
-
-        })
-
-    );
-
+self.addEventListener("install", event => {
     self.skipWaiting();
-
 });
 
-
-// ACTIVATE EVENT
-// Remove old application caches.
-
-self.addEventListener("activate", function (event) {
-
+self.addEventListener("activate", event => {
     event.waitUntil(
+        (async () => {
+            const cacheNames = await caches.keys();
 
-        caches.keys().then(function (cacheNames) {
-
-            return Promise.all(
-
-                cacheNames.map(function (cacheName) {
-
-                    if (
-                        cacheName !== CACHE_NAME &&
-                        cacheName.startsWith("knack-mobile-")
-                    ) {
-
-                        return caches.delete(cacheName);
-
-                    }
-
-                })
-
+            await Promise.all(
+                cacheNames
+                    .filter(cacheName => cacheName.startsWith("knack-mobile-"))
+                    .map(cacheName => caches.delete(cacheName))
             );
 
-        })
-
+            await self.registration.unregister();
+            await self.clients.claim();
+        })()
     );
-
-    self.clients.claim();
-
-});
-
-
-// FETCH EVENT
-// Serve cached application files when available.
-
-self.addEventListener("fetch", function (event) {
-
-    const request = event.request;
-
-    // Only handle GET requests from this origin.
-
-    if (
-        request.method !== "GET" ||
-        new URL(request.url).origin !== self.location.origin
-    ) {
-
-        return;
-
-    }
-
-    event.respondWith(
-
-        caches.match(request).then(function (cachedResponse) {
-
-            if (cachedResponse) {
-
-                return cachedResponse;
-
-            }
-
-            return fetch(request);
-
-        })
-
-    );
-
 });
