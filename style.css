@@ -1555,3 +1555,146 @@ input:focus-visible {
 .reports-pagination-container .page-link { min-width:34px; margin:0 2px; border-color:#E7ECF2; border-radius:7px !important; color:#315B96; text-align:center; font-size:12px; }
 .reports-pagination-container .page-item.active .page-link { background:#315B96; border-color:#315B96; color:#FFFFFF; }
 .reports-pagination-container .page-item.disabled .page-link { color:#AAB4C1; }
+
+/* ==========================================
+   DARK THEME — HOMECELL PAGES
+   Keep the shared brand header navy, while
+   giving page surfaces and text clear contrast.
+========================================== */
+
+:root[data-theme="dark"] {
+    --bs-body-bg: var(--page);
+    --bs-body-color: var(--text);
+    --bs-secondary-color: var(--muted);
+    --bs-border-color: var(--border);
+}
+
+:root[data-theme="dark"] .reports-section-eyebrow,
+:root[data-theme="dark"] .reports-back-button {
+    color: #91B9F4;
+}
+
+:root[data-theme="dark"] .reports-section-heading h2 {
+    color: #EAF1FB;
+}
+
+:root[data-theme="dark"] .reports-section-heading p,
+:root[data-theme="dark"] .homecell-results-count,
+:root[data-theme="dark"] .reports-filter-row label {
+    color: #AAB8CA;
+}
+
+:root[data-theme="dark"] .homecell-card,
+:root[data-theme="dark"] .reports-table-card,
+:root[data-theme="dark"] .homecell-empty {
+    background: #1B2636;
+    border-color: #34465D;
+    color: #E4EAF2;
+    box-shadow: 0 3px 12px rgba(0,0,0,.18);
+}
+
+:root[data-theme="dark"] .homecell-card-name,
+:root[data-theme="dark"] .homecell-empty strong {
+    color: #EAF1FB;
+}
+
+:root[data-theme="dark"] .homecell-card-subtitle,
+:root[data-theme="dark"] .homecell-count {
+    color: #AAB8CA;
+}
+
+:root[data-theme="dark"] .homecell-card-icon,
+:root[data-theme="dark"] .homecell-count {
+    background: #293D58;
+}
+
+:root[data-theme="dark"] .homecell-card-icon {
+    color: #A9C9FA;
+}
+
+:root[data-theme="dark"] .homecell-card-arrow {
+    color: #91B9F4;
+}
+
+:root[data-theme="dark"] .homecell-search {
+    background: #202D40;
+    border-color: #40516A;
+    color: #A9C9FA;
+}
+
+:root[data-theme="dark"] .homecell-search input {
+    color: #F0F4FA;
+}
+
+:root[data-theme="dark"] .homecell-search input::placeholder {
+    color: #9AA9BC;
+}
+
+:root[data-theme="dark"] .reports-filter-row select {
+    background-color: #202D40;
+    border-color: #40516A;
+    color: #E4EAF2;
+}
+
+:root[data-theme="dark"] .reports-table thead th {
+    background: #26364B;
+    color: #B8C8DC;
+    border-color: #40516A;
+}
+
+:root[data-theme="dark"] .reports-table tbody td {
+    background: #1B2636;
+    color: #E0E8F2;
+    border-color: #34465D;
+}
+
+:root[data-theme="dark"] .report-sort-button:hover,
+:root[data-theme="dark"] .reports-back-button:hover {
+    color: #C4D9FA;
+}
+
+:root[data-theme="dark"] .reports-pagination-container,
+:root[data-theme="dark"] .homecell-pagination-container {
+    border-color: #34465D;
+}
+
+:root[data-theme="dark"] .reports-pagination-container .page-link,
+:root[data-theme="dark"] .homecell-pagination-container .page-link {
+    background: #202D40;
+    border-color: #40516A;
+    color: #B8D0F5;
+}
+
+:root[data-theme="dark"] .reports-pagination-container .page-item.active .page-link,
+:root[data-theme="dark"] .homecell-pagination-container .page-item.active .page-link {
+    background: #477FC5;
+    border-color: #477FC5;
+    color: #FFFFFF;
+}
+
+:root[data-theme="dark"] .reports-pagination-container .page-item.disabled .page-link,
+:root[data-theme="dark"] .homecell-pagination-container .page-item.disabled .page-link {
+    background: #1B2636;
+    color: #718198;
+}
+
+:root[data-theme="dark"] .status-yes {
+    background: #214B3D;
+    color: #A6E4C5;
+}
+
+:root[data-theme="dark"] .status-no {
+    background: #512F39;
+    color: #FFC0C8;
+}
+
+:root[data-theme="dark"] .reports-loading p {
+    color: #AAB8CA;
+}
+
+:root[data-theme="dark"] .alert-danger {
+    background: #482B35;
+    border-color: #75404C;
+    color: #FFD5DB;
+}
+
