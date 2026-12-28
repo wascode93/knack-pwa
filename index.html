@@ -29,41 +29,13 @@
 
     <!-- Application CSS -->
     <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./css/header.css">
 </head>
 
 <body>
 
-    <!-- APP HEADER -->
-    <header class="app-header">
-        <div class="header-inner">
-
-            <a class="brand"
-               href="#"
-               aria-label="Knack Mobile home"
-               onclick="KnackUI.navigate('home'); return false;">
-
-                <span class="brand-mark">K</span>
-
-                <span class="brand-copy">
-                    <strong>Knack Mobile</strong>
-                    <small>WORKSPACE</small>
-                </span>
-
-            </a>
-
-            <button
-                class="icon-button"
-                id="theme-toggle"
-                type="button"
-                aria-label="Switch colour theme"
-                title="Switch colour theme"
-            >
-                <span id="theme-icon">☾</span>
-            </button>
-
-        </div>
-    </header>
-
+    <!-- SHARED APP HEADER -->
+    <div id="site-header"></div>
 
     <!-- MAIN APP -->
     <main class="app-main">
@@ -160,7 +132,7 @@
 
                     </article>
 
-                    <a href="./homecell-reports.html" class="homecell-tile-link">
+                    <a href="./pages/homecell-reports.html" class="homecell-tile-link">
                         <article class="homecell-tile">
     
                             <div class="homecell-tile-icon green">
@@ -385,6 +357,7 @@
 
     <!-- Application JavaScript -->
     <script src="./app.js"></script>
+    <script src="./js/header.js"></script>
 
 
     <!-- UI CONTROLLER -->
@@ -578,11 +551,11 @@
         };
 
 
-        document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("knack-header-loaded", () => {
 
             KnackUI.init();
 
-        });
+        }, { once: true });
 
     </script>
 
