@@ -34,8 +34,28 @@
 
 <body>
 
-    <!-- SHARED APP HEADER -->
-    <div id="site-header"></div>
+    <header class="app-header">
+        <div class="header-inner">
+            <a class="brand" href="./index.html" aria-label="Knack Mobile home">
+                <span class="brand-mark">K</span>
+                <span class="brand-copy">
+                    <strong>Knack Mobile</strong>
+                    <small>WORKSPACE</small>
+                </span>
+            </a>
+
+            <div class="header-actions">
+                <details class="header-menu">
+                    <summary aria-label="Open navigation menu">Menu</summary>
+                    <nav class="header-menu-panel" aria-label="Main navigation">
+                        <a href="./index.html">Home</a>
+                        <a href="./pages/homecell-reports.html">Homecell Reports</a>
+                    </nav>
+                </details>
+                <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span id="theme-icon">☾</span></button>
+            </div>
+        </div>
+    </header>
 
     <!-- MAIN APP -->
     <main class="app-main">
@@ -357,7 +377,6 @@
 
     <!-- Application JavaScript -->
     <script src="./js/app.js"></script>
-    <script src="./js/header.js"></script>
 
 
     <!-- UI CONTROLLER -->
@@ -551,11 +570,11 @@
         };
 
 
-        document.addEventListener("knack-header-loaded", () => {
+        document.addEventListener("DOMContentLoaded", () => {
 
             KnackUI.init();
 
-        }, { once: true });
+        });
 
     </script>
 
