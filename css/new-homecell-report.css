@@ -21,8 +21,18 @@
 .new-report-success-icon { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 16px; border-radius: 50%; background: #E7F5EC; color: #18794E; font-size: 28px; }
 .new-report-success h2 { color: #172B4D; font-weight: 700; }
 .new-report-success p { margin: 10px 0 22px; color: #78869A; }
-.attendance-multiselect { min-height: 124px !important; padding: 8px !important; }
-.attendance-multiselect option { padding: 9px 10px; border-radius: 6px; }
+ .attendance-service-dropdown { position: relative; }
+.attendance-service-dropdown summary { display: block; min-height: 44px; padding: 11px 40px 11px 13px; border: 1px solid #DCE3EC; border-radius: 10px; color: #34445A; background: #FFF; cursor: pointer; list-style: none; }
+.attendance-service-dropdown summary::-webkit-details-marker { display: none; }
+.attendance-service-dropdown summary::after { content: "⌄"; float: right; margin-right: -25px; color: #78869A; }
+.attendance-service-options { position: absolute; z-index: 5; top: calc(100% + 5px); left: 0; right: 0; display: grid; gap: 2px; padding: 8px; border: 1px solid #DCE3EC; border-radius: 10px; background: #FFF; box-shadow: 0 8px 22px rgba(23,43,77,.13); }
+.attendance-service-options label { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 7px; color: #34445A; cursor: pointer; }
+.attendance-service-options label:hover { background: #F1F5FA; }
+.attendance-service-options input { width: 17px; height: 17px; accent-color: #315B96; }
+:root[data-theme="dark"] .attendance-service-dropdown summary { border-color: #40516A; background: #202D40; color: #F0F4FA; }
+:root[data-theme="dark"] .attendance-service-options { border-color: #40516A; background: #1B2636; }
+:root[data-theme="dark"] .attendance-service-options label { color: #EAF1FB; }
+:root[data-theme="dark"] .attendance-service-options label:hover { background: #26364B; }
 .attendance-review-list { display: grid; gap: 12px; }
 .attendance-review-member { padding: 14px; border: 1px solid #E3E8EF; border-radius: 10px; }
 .attendance-review-member h4 { color: #172B4D; font-size: 1rem; font-weight: 650; }
