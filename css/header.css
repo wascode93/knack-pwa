@@ -25,15 +25,17 @@
     text-decoration: none;
 }
 .brand-mark {
-    width: 39px;
+    min-width: 58px;
     height: 39px;
     border-radius: 11px;
     display: grid;
     place-items: center;
     background: #FFFFFF !important;
     color: #172B4D !important;
-    font-size: 22px;
+    padding: 0 9px;
+    font-size: 16px;
     font-weight: 800;
+    letter-spacing: 1.4px;
 }
 .brand-copy { display: flex; flex-direction: column; gap: 2px; }
 .brand-copy strong { color: #FFFFFF !important; font-size: 15px; letter-spacing: -.3px; }
