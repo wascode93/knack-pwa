@@ -21,7 +21,6 @@ const HomecellReports = {
 
     displayPageSize: 10,
 
-
     // Application state
     accessToken: null,
 
@@ -33,6 +32,7 @@ const HomecellReports = {
 
     displayPage: 1,
 
+    loggedInUserAccountId: null,
 
     /* ==========================================
        ELEMENT HELPER
@@ -77,75 +77,77 @@ const HomecellReports = {
 
     async getAccessToken() {
 
-        const refreshToken =
-            sessionStorage.getItem("knack_refresh_token");
-
-        if (!refreshToken) {
-
-            throw new Error(
-                "Your session has expired. Please return to the home page and sign in again."
-            );
-
-        }
-
-
-        const body = new URLSearchParams({
-
-            grant_type: "refresh_token",
-
-            refresh_token: refreshToken,
-
-            client_id: this.clientId
-
-        });
-
-
-        const response = await fetch(
-            `${this.apiBase}/oauth/token`,
-            {
-
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-
-                body: body.toString()
-
-            }
-        );
-
-
-        const data = await response.json();
-
-
-        if (
-            !response.ok ||
-            !data.access_token ||
-            !data.refresh_token
-        ) {
-
-            sessionStorage.removeItem("knack_refresh_token");
-
-            throw new Error(
-                data.error_description ||
-                data.error ||
-                "Your Knack session could not be refreshed. Please sign in again."
-            );
-
-        }
-
-
-        this.accessToken = data.access_token;
-
-
-        sessionStorage.setItem(
-            "knack_refresh_token",
-            data.refresh_token
-        );
-
-    },
-
+       const savedAccessToken = sessionStorage.getItem("knack_access_token");
+       const tokenExpiry = Number(sessionStorage.getItem("knack_token_expiry") || 0);
+   
+       // Reuse existing access token if still valid
+       if (
+           savedAccessToken &&
+           tokenExpiry > Date.now() + 60000
+       ) {
+   
+           this.accessToken = savedAccessToken;
+           console.log("Reusing existing Knack access token.");
+           return;
+       }
+   
+   
+       // Otherwise refresh the access token
+       const refreshToken =
+           sessionStorage.getItem("knack_refresh_token");
+   
+       if (!refreshToken) {
+           throw new Error(
+               "Your session has expired. Please sign in again."
+           );
+       }
+   
+       const body = new URLSearchParams({
+           grant_type: "refresh_token",
+           refresh_token: refreshToken,
+           client_id: this.clientId
+       });
+   
+       const response = await fetch(
+           `${this.apiBase}/oauth/token`,
+           {
+               method: "POST",
+               headers: {
+                   "Content-Type": "application/x-www-form-urlencoded"
+               },
+               body: body.toString()
+           }
+       );
+   
+       const data = await response.json();
+   
+       if (!response.ok || !data.access_token) {
+           throw new Error(
+               data.error_description ||
+               data.error ||
+               "Unable to refresh your Knack session."
+           );
+       }
+   
+       this.accessToken = data.access_token;
+   
+       sessionStorage.setItem(
+           "knack_access_token",
+           data.access_token
+       );
+   
+       if (data.refresh_token) {
+           sessionStorage.setItem(
+               "knack_refresh_token",
+               data.refresh_token
+           );
+       }
+   
+       sessionStorage.setItem(
+           "knack_token_expiry",
+           Date.now() + (data.expires_in * 1000)
+       );
+   },
 
     /* ==========================================
        FETCH ONE API PAGE
@@ -713,28 +715,23 @@ const HomecellReports = {
             // Refresh the existing Knack session
             await this.getAccessToken();
 
+            this.loggedInUserAccountId =
+                sessionStorage.getItem("loggedInUserAccountId");
 
             // Retrieve every report page
             this.allReports = await this.fetchAllReports();
 
-
             // Group reports by Homecell
             this.buildHomecells();
 
-
             this.showLoading(false);
 
-
             if (this.homecells.length === 0) {
-
                 this.showError(
                     "No Homecell reports were found."
                 );
-
                 return;
-
             }
-
 
             this.renderHomecells();
 
