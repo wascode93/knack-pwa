@@ -81,20 +81,16 @@ const HomecellReports = {
         this.el("reports-error").hidden = true;
         try {
             const params = new URLSearchParams(window.location.search);
-            const homecellName = params.get("homecell");
-            if (!homecellName) throw new Error("No Homecell was selected. Please return to the Homecells page.");
+            const homecellId = params.get("homecellId");
+            const homecellName = params.get("homecellName") || "Homecell";
+            if (!homecellId) throw new Error("No Homecell was selected. Please return to the Homecells page.");
 
             await HomecellData.getAccessToken();
-            const reports = await HomecellData.fetchAllReports();
-            const homecells = HomecellData.buildHomecells(reports);
-            this.selectedHomecell = homecells.find(item => item.name === homecellName) || null;
+            const reports = await HomecellData.fetchHomecellReports(homecellId);
+            this.selectedHomecell = { id: homecellId, name: homecellName, reports };
 
-            if (!this.selectedHomecell) {
-                throw new Error("The selected Homecell could not be found.");
-            }
-
-            const total = this.selectedHomecell.reports.length;
-            this.el("selected-homecell-name").textContent = this.selectedHomecell.name;
+            const total = reports.length;
+            this.el("selected-homecell-name").textContent = homecellName;
             this.el("selected-homecell-count").textContent =
                 total + " submitted " + (total === 1 ? "report" : "reports");
             this.showLoading(false);

@@ -1,9 +1,10 @@
-/* Shared Homecell report data and Knack API access. */
+/* Shared Knack API access for Homecells and Homecell Reports. */
 const HomecellData = {
     clientId: "6b31866481b8675220354cd7",
     appId: "6888ed5c78a3cf0289eb4d70",
     apiBase: "https://api.knack.com/v1",
-    objectKey: "object_12",
+    homecellsObjectKey: "object_10",
+    reportsObjectKey: "object_12",
     rowsPerPage: 1000,
     accessToken: null,
 
@@ -28,21 +29,23 @@ const HomecellData = {
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: body.toString()
         });
-        const data = await response.json();
-        if (!response.ok || !data.access_token) {
-            throw new Error(data.error_description || data.error || "Unable to refresh your Knack session.");
+        const result = await response.json();
+        if (!response.ok || !result.access_token) {
+            throw new Error(result.error_description || result.error || "Unable to refresh your Knack session.");
         }
 
-        this.accessToken = data.access_token;
-        sessionStorage.setItem("knack_access_token", data.access_token);
-        if (data.refresh_token) sessionStorage.setItem("knack_refresh_token", data.refresh_token);
-        sessionStorage.setItem("knack_token_expiry", Date.now() + (data.expires_in * 1000));
+        this.accessToken = result.access_token;
+        sessionStorage.setItem("knack_access_token", result.access_token);
+        if (result.refresh_token) sessionStorage.setItem("knack_refresh_token", result.refresh_token);
+        sessionStorage.setItem("knack_token_expiry", Date.now() + (result.expires_in * 1000));
     },
 
-    async fetchPage(page) {
-        const url = new URL(this.apiBase + "/objects/" + this.objectKey + "/records");
+    async fetchPage(objectKey, page, filters) {
+        const url = new URL(this.apiBase + "/objects/" + objectKey + "/records");
         url.searchParams.set("page", String(page));
         url.searchParams.set("rows_per_page", String(this.rowsPerPage));
+        if (filters) url.searchParams.set("filters", JSON.stringify(filters));
+
         const response = await fetch(url.toString(), {
             method: "GET",
             headers: {
@@ -51,41 +54,43 @@ const HomecellData = {
                 "Content-Type": "application/json"
             }
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.message || data.error || "Knack returned an error (" + response.status + ").");
-        return data;
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.message || result.error || "Knack returned an error (" + response.status + ").");
+        }
+        return result;
     },
 
-    async fetchAllReports() {
-        const firstPage = await this.fetchPage(1);
+    async fetchAllRecords(objectKey, filters) {
+        const firstPage = await this.fetchPage(objectKey, 1, filters);
         const records = Array.isArray(firstPage.records) ? [...firstPage.records] : [];
         const totalPages = Number(firstPage.total_pages || 1);
         for (let page = 2; page <= totalPages; page += 1) {
-            const result = await this.fetchPage(page);
+            const result = await this.fetchPage(objectKey, page, filters);
             if (Array.isArray(result.records)) records.push(...result.records);
         }
         return records;
     },
 
-    getHomecellName(record) {
-        const raw = record.field_83_raw;
-        if (Array.isArray(raw) && raw[0] && raw[0].identifier) {
-            return String(raw[0].identifier).trim();
-        }
-        const formatted = String(record.field_83 || "").replace(/<[^>]*>/g, "").trim();
-        return formatted || "Unassigned Homecell";
+    async fetchAccessibleHomecells(userId) {
+        const filters = {
+            match: "and",
+            rules: [
+                { field: "field_984", operator: "is", value: true },
+                { field: "field_119", operator: "contains", value: [userId] }
+            ]
+        };
+        return this.fetchAllRecords(this.homecellsObjectKey, filters);
     },
 
-    buildHomecells(records) {
-        const groups = new Map();
-        records.forEach(record => {
-            const name = this.getHomecellName(record);
-            if (!groups.has(name)) groups.set(name, []);
-            groups.get(name).push(record);
-        });
-        return [...groups.entries()]
-            .map(([name, reports]) => ({ name, reports }))
-            .sort((a, b) => a.name.localeCompare(b.name));
+    async fetchHomecellReports(homecellId) {
+        const filters = {
+            match: "and",
+            rules: [
+                { field: "field_83", operator: "is", value: [homecellId] }
+            ]
+        };
+        return this.fetchAllRecords(this.reportsObjectKey, filters);
     },
 
     getConnectionIdentifier(raw, formatted) {
