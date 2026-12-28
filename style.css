@@ -1543,3 +1543,15 @@ input:focus-visible {
 
 }
 
+
+/* Reports search, filters, sortable headings and matching pagination */
+.reports-search { margin-top: 20px; margin-bottom: 10px; }
+.reports-filter-row { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:14px; }
+.reports-filter-row label { color:#78869A; font-size:12px; font-weight:600; }
+.reports-filter-row select { width:auto; min-width:145px; border-color:#E3E8EF; border-radius:8px; color:#315B96; font-size:12px; }
+.report-sort-button { display:inline-flex; align-items:center; gap:5px; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:inherit; text-transform:inherit; letter-spacing:inherit; cursor:pointer; }
+.report-sort-button:hover { color:#315B96; }
+.report-sort-button span { min-width:9px; font-size:13px; }
+.reports-pagination-container .page-link { min-width:34px; margin:0 2px; border-color:#E7ECF2; border-radius:7px !important; color:#315B96; text-align:center; font-size:12px; }
+.reports-pagination-container .page-item.active .page-link { background:#315B96; border-color:#315B96; color:#FFFFFF; }
+.reports-pagination-container .page-item.disabled .page-link { color:#AAB4C1; }
