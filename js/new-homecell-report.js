@@ -36,6 +36,18 @@ const NewHomecellReport = {
         );
     },
 
+    connectionRecordIds(record, fieldId) {
+        const rawValue = record[fieldId + "_raw"];
+
+        if (!Array.isArray(rawValue)) {
+            return [];
+        }
+
+        return rawValue
+            .map(connection => connection.id)
+            .filter(Boolean);
+    },
+
     defaultSunday() {
         const date = new Date();
         date.setHours(12, 0, 0, 0);
@@ -195,6 +207,10 @@ const NewHomecellReport = {
                 field_104: this.value("report-word"),
                 field_166: this.value("report-works"),
                 field_105: this.value("report-notes"),
+                field_115: this.connectionRecordIds(homecellRecord, "field_76"),
+                field_116: this.connectionRecordIds(homecellRecord, "field_77"),
+                field_117: this.connectionRecordIds(homecellRecord, "field_54"),
+                field_118: this.connectionRecordIds(homecellRecord, "field_53"),
                 field_870: this.connectionField(homecellRecord, "field_76"),
                 field_871: this.connectionField(homecellRecord, "field_77"),
                 field_872: this.connectionField(homecellRecord, "field_54"),
