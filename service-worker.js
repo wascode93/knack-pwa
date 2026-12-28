@@ -18,9 +18,7 @@ const APP_FILES = [
     "./js/homecell-reports.js",
     "./style.css",
     "./js/app.js",
-    "./components/header.html",
     "./css/header.css",
-    "./js/header.js",
     "./manifest.json",
     "./assets/icon-192.png",
     "./assets/icon-512.png"
