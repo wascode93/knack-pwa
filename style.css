@@ -1004,3 +1004,91 @@ input:focus-visible {
     }
 
 }
+
+/* ==========================================
+   HOMECELL REPORTS PAGE
+========================================== */
+
+.reports-header {
+    background: #172B4D;
+    color: #FFFFFF;
+}
+
+.reports-header .btn {
+    color: #FFFFFF;
+    border-color: rgba(255,255,255,0.55);
+}
+
+.reports-header .btn:hover {
+    background: rgba(255,255,255,0.12);
+}
+
+.reports-wrap {
+    max-width: 1000px;
+}
+
+.reports-card {
+    border: 1px solid var(--hc-border, #E5EAF0);
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(20,40,70,0.06);
+}
+
+.homecell-choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    text-align: left;
+    padding: 1rem 1.1rem;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--hc-border, #E5EAF0);
+    border-radius: 12px;
+    color: var(--bs-body-color);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.homecell-choice:hover,
+.homecell-choice:focus {
+    border-color: #2864A8;
+    box-shadow: 0 0 0 0.2rem rgba(40,100,168,0.10);
+}
+
+.homecell-count {
+    white-space: nowrap;
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+}
+
+#homecell-reports-view .table thead th {
+    white-space: nowrap;
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.status-pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-yes {
+    color: #146C43;
+    background: #D1E7DD;
+}
+
+.status-no {
+    color: #842029;
+    background: #F8D7DA;
+}
+
+#homecell-reports-view [hidden],
+#homecell-list-view[hidden],
+#reports-error[hidden],
+#reports-loading[hidden] {
+    display: none !important;
+}
