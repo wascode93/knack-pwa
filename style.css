@@ -1092,3 +1092,9 @@ input:focus-visible {
 #reports-loading[hidden] {
     display: none !important;
 }
+
+.homecell-tile-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
