@@ -349,7 +349,7 @@ const HomecellReports = {
 
             button.type = "button";
 
-            button.className = "homecell-choice";
+            button.className = "homecell-card";
 
 
             const name = document.createElement("span");
