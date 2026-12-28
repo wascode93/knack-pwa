@@ -36,33 +36,6 @@ const NewHomecellReport = {
         );
     },
 
-    showSelectedHomecellDetails() {
-        const selected = this.homecells.find(
-            homecell => homecell.id === this.value("report-homecell")
-        );
-        const details = this.el("selected-homecell-details");
-
-        if (!selected) {
-            details.hidden = true;
-            return;
-        }
-
-        const record = selected.record;
-
-        this.el("homecell-zone-pastor").textContent =
-            this.connectionField(record, "field_76");
-        this.el("homecell-zone-overseer").textContent =
-            this.connectionField(record, "field_77");
-        this.el("homecell-zone-supervisor").textContent =
-            this.connectionField(record, "field_54");
-        this.el("homecell-church").textContent =
-            this.cleanField(record.field_987);
-        this.el("homecell-leader").textContent =
-            this.connectionField(record, "field_53");
-
-        details.hidden = false;
-    },
-
     defaultSunday() {
         const date = new Date();
         date.setHours(12, 0, 0, 0);
@@ -204,14 +177,28 @@ const NewHomecellReport = {
         try {
             await HomecellData.getAccessToken();
 
+            const selectedHomecell = this.homecells.find(
+                homecell => homecell.id === this.value("report-homecell")
+            );
+
+            if (!selectedHomecell) {
+                throw new Error("Please select a valid Homecell before submitting.");
+            }
+
+            const homecellRecord = selectedHomecell.record;
+
             const payload = {
                 field_82: this.value("report-date"),
-                field_83: [this.value("report-homecell")],
+                field_83: [selectedHomecell.id],
                 field_88: this.value("report-ice-breaker"),
                 field_89: this.value("report-worship"),
                 field_104: this.value("report-word"),
                 field_166: this.value("report-works"),
-                field_105: this.value("report-notes")
+                field_105: this.value("report-notes"),
+                field_870: this.connectionField(homecellRecord, "field_76"),
+                field_871: this.connectionField(homecellRecord, "field_77"),
+                field_872: this.connectionField(homecellRecord, "field_54"),
+                field_873: this.connectionField(homecellRecord, "field_53")
             };
 
             const response = await fetch(
@@ -291,10 +278,6 @@ const NewHomecellReport = {
                 option.value = homecell.id;
                 option.textContent = homecell.name;
                 select.append(option);
-            });
-
-            select.addEventListener("change", () => {
-                this.showSelectedHomecellDetails();
             });
 
             this.el("new-report-loading").hidden = true;
