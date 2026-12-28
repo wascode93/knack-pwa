@@ -7,6 +7,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     const response = await fetch(container.dataset.headerSrc);
     if (!response.ok) throw new Error("Header request failed: " + response.status);
     container.innerHTML = await response.text();
+
+    // Restore the saved theme on every page.
+    let savedTheme = "light";
+    try { savedTheme = localStorage.getItem("knack-theme") || "light"; }
+    catch (error) { console.warn("Theme preference unavailable."); }
+    document.documentElement.dataset.theme = savedTheme;
+    const initialIcon = container.querySelector("#theme-icon");
+    if (initialIcon) initialIcon.textContent = savedTheme === "dark" ? "☀" : "☾";
+    const initialMeta = document.querySelector('meta[name="theme-color"]');
+    if (initialMeta) initialMeta.content = savedTheme === "dark" ? "#111827" : "#172B4D";
+
     document.dispatchEvent(new CustomEvent("app-header-loaded"));
 
     const toggle = container.querySelector("#theme-toggle");
