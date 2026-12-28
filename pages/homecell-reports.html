@@ -32,47 +32,35 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
     <!-- Application Styles -->
-    <link rel="stylesheet" href="../style.css"
-    <link rel="stylesheet" href="../css/header.css">>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/header.css">
 
 </head>
 
 <body>
 
-    <!-- =================================
-         PAGE HEADER
-    ================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <a class="brand" href="../index.html" aria-label="Knack Mobile home">
+                <span class="brand-mark">K</span>
+                <span class="brand-copy">
+                    <strong>Knack Mobile</strong>
+                    <small>WORKSPACE</small>
+                </span>
+            </a>
 
-    <header class="reports-header">
-
-        <div class="container reports-wrap">
-
-            <div class="reports-header-content">
-
-                <div>
-                    <div class="reports-eyebrow">
-                        KNACK MOBILE
-                    </div>
-
-                    <h1 class="reports-page-title">
-                        Homecell Reports
-                    </h1>
-                </div>
-
-                <a
-                    href="../index.html"
-                    class="reports-home-button"
-                >
-                    <span aria-hidden="true">←</span>
-                    Home
-                </a>
-
+            <div class="header-actions">
+                <details class="header-menu">
+                    <summary aria-label="Open navigation menu">Menu</summary>
+                    <nav class="header-menu-panel" aria-label="Main navigation">
+                        <a href="../index.html">Home</a>
+                        <a href="./homecell-reports.html">Homecell Reports</a>
+                    </nav>
+                </details>
+                
             </div>
-
         </div>
-
     </header>
-
 
     <!-- =================================
          MAIN CONTENT
