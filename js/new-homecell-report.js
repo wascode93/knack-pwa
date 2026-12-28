@@ -214,7 +214,8 @@ const NewHomecellReport = {
                 field_870: this.connectionField(homecellRecord, "field_76"),
                 field_871: this.connectionField(homecellRecord, "field_77"),
                 field_872: this.connectionField(homecellRecord, "field_54"),
-                field_873: this.connectionField(homecellRecord, "field_53")
+                field_873: this.connectionField(homecellRecord, "field_53"),
+                field_1026: this.cleanField(homecellRecord.field_987)
             };
 
             const response = await fetch(
