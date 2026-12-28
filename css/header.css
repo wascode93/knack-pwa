@@ -35,22 +35,47 @@
     font-size: 22px;
     font-weight: 800;
 }
-.brand-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.brand-copy { display: flex; flex-direction: column; gap: 2px; }
+.brand-copy strong { color: #FFFFFF !important; font-size: 15px; letter-spacing: -.3px; }
+.brand-copy small { color: #B9C8DC !important; font-size: 9px; font-weight: 700; letter-spacing: 1.7px; }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.header-menu { position: relative; }
+.header-menu summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 15px;
+    border: 1px solid #506582;
+    border-radius: 10px;
+    background: #304665;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
 }
-.brand-copy strong {
-    color: #FFFFFF !important;
-    font-size: 15px;
-    letter-spacing: -.3px;
+.header-menu summary::-webkit-details-marker { display: none; }
+.header-menu summary::after { content: " ▾"; }
+.header-menu[open] summary::after { content: " ▴"; }
+.header-menu-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 190px;
+    padding: 6px;
+    border: 1px solid #DCE3EC;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(0,0,0,.16);
 }
-.brand-copy small {
-    color: #B9C8DC !important;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.7px;
+.header-menu-panel a {
+    display: block;
+    padding: 11px 12px;
+    border-radius: 8px;
+    color: #26364B;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
 }
+.header-menu-panel a:hover,
+.header-menu-panel a:focus { background: #EAF1FB; color: #172B4D; }
 .icon-button {
     width: 40px;
     height: 40px;
