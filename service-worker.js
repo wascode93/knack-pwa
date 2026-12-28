@@ -7,7 +7,7 @@
 // Change this version when updating
 // your application files.
 
-const CACHE_NAME = "knack-mobile-v3";
+const CACHE_NAME = "knack-mobile-v4";
 
 // Files to cache for offline access.
 
@@ -19,6 +19,8 @@ const APP_FILES = [
     "./style.css",
     "./js/app.js",
     "./css/header.css",
+    "./components/header.html",
+    "./js/header.js",
     "./manifest.json",
     "./assets/icon-192.png",
     "./assets/icon-512.png"
