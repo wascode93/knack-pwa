@@ -87,7 +87,8 @@ const HomecellData = {
         const filters = {
             match: "and",
             rules: [
-                { field: "field_83", operator: "is", value: [homecellId] }
+                { field: "field_83", operator: "is", value: [homecellId] },
+                { field: "field_82", operator: "is during the current", type: "year" }
             ]
         };
         return this.fetchAllRecords(this.reportsObjectKey, filters);

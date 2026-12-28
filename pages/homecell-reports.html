@@ -94,8 +94,20 @@
             </div>
 
 
-            <!-- Reports table -->
+            <!-- Search and filter reports -->
+            <div class="homecell-search reports-search">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" id="report-search-input" placeholder="Search reports, dates, leaders..." aria-label="Search reports" autocomplete="off">
+            </div>
+            <div class="reports-filter-row">
+                <label for="report-approval-filter">Approval status</label>
+                <select id="report-approval-filter" class="form-select form-select-sm">
+                    <option value="all">All reports</option><option value="yes">Approved</option><option value="no">Not approved</option>
+                </select>
+            </div>
+            <div id="reports-results-count" class="homecell-results-count" aria-live="polite"></div>
 
+            <!-- Reports table -->
             <div class="reports-table-card">
 
                 <div class="table-responsive">
@@ -106,28 +118,15 @@
 
                             <tr>
 
-                                <th scope="col">
-                                    Report
-                                </th>
+                                <th scope="col" aria-sort="none"><button type="button" class="report-sort-button" data-sort="report">Report <span aria-hidden="true"></span></button></th>
 
-                                <th scope="col">
-                                    Date
-                                </th>
+                                <th scope="col" aria-sort="descending"><button type="button" class="report-sort-button" data-sort="date">Date <span aria-hidden="true">↓</span></button></th>
 
-                                <th scope="col">
-                                    Homecell Leader
-                                </th>
+                                <th scope="col" aria-sort="none"><button type="button" class="report-sort-button" data-sort="leader">Homecell Leader <span aria-hidden="true"></span></button></th>
 
-                                <th
-                                    scope="col"
-                                    class="text-end"
-                                >
-                                    Attendance
-                                </th>
+                                <th scope="col" class="text-end" aria-sort="none"><button type="button" class="report-sort-button" data-sort="attendance">Attendance <span aria-hidden="true"></span></button></th>
 
-                                <th scope="col">
-                                    Approved
-                                </th>
+                                <th scope="col" aria-sort="none"><button type="button" class="report-sort-button" data-sort="approved">Approved <span aria-hidden="true"></span></button></th>
 
                             </tr>
 
