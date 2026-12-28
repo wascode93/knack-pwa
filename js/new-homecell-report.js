@@ -216,12 +216,7 @@ const NewHomecellReport = {
                 field_872: this.connectionField(homecellRecord, "field_54"),
                 field_873: this.connectionField(homecellRecord, "field_53"),
                 field_1026: this.cleanField(homecellRecord.field_987),
-                field_154: [
-                    ...new Set([
-                        ...this.connectionRecordIds(homecellRecord, "field_119"),
-                        ...this.connectionRecordIds(homecellRecord, "field_200")
-                    ])
-                ].map(id => ({ "id": id }))
+                field_154: [this.connectionRecordIds(homecellRecord, "field_119")]
             };
 
             const response = await fetch(
