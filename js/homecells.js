@@ -14,6 +14,16 @@ const HomecellsPage = {
         this.el("homecell-list-view").hidden = true;
     },
 
+    getHomecell(record) {
+        return {
+            id: record.id,
+            name: String(record.field_51 || "Unnamed Homecell").replace(/<[^>]*>/g, "").trim(),
+            leader: HomecellData.getConnectionIdentifier(record.field_53_raw, record.field_53),
+            church: String(record.field_987 || "").replace(/<[^>]*>/g, "").trim(),
+            memberCount: Number(record.field_720_raw ?? record.field_720 ?? 0)
+        };
+    },
+
     renderHomecells() {
         const list = this.el("homecell-list");
         const term = this.el("homecell-search-input").value.trim().toLowerCase();
@@ -38,10 +48,14 @@ const HomecellsPage = {
             const card = template.content.firstElementChild.cloneNode(true);
             card.querySelector('[data-field="name"]').textContent = homecell.name;
             card.querySelector('[data-field="subtitle"]').textContent =
-                homecell.reports.length + " submitted " + (homecell.reports.length === 1 ? "report" : "reports");
-            card.querySelector('[data-field="count"]').textContent = homecell.reports.length;
+                [homecell.leader, homecell.church].filter(Boolean).join(" · ") || "Homecell";
+            card.querySelector('[data-field="count"]').textContent = homecell.memberCount;
             card.addEventListener("click", () => {
-                window.location.href = "./homecell-reports.html?homecell=" + encodeURIComponent(homecell.name);
+                const params = new URLSearchParams({
+                    homecellId: homecell.id,
+                    homecellName: homecell.name
+                });
+                window.location.href = "./homecell-reports.html?" + params.toString();
             });
             list.append(card);
         });
@@ -83,12 +97,17 @@ const HomecellsPage = {
         this.showLoading(true);
         this.el("reports-error").hidden = true;
         try {
+            const userId = sessionStorage.getItem("loggedInUserAccountId");
+            if (!userId) throw new Error("Your user session could not be identified. Please sign in again.");
+
             await HomecellData.getAccessToken();
-            const reports = await HomecellData.fetchAllReports();
-            this.homecells = HomecellData.buildHomecells(reports);
+            const records = await HomecellData.fetchAccessibleHomecells(userId);
+            this.homecells = records.map(record => this.getHomecell(record))
+                .sort((a, b) => a.name.localeCompare(b.name));
+
             this.showLoading(false);
             if (this.homecells.length === 0) {
-                this.showError("No Homecell reports were found.");
+                this.showError("No active Homecells were found for your account.");
                 return;
             }
             this.renderHomecells();
