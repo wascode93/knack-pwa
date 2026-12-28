@@ -1148,6 +1148,10 @@ input:focus-visible {
 /* Back button */
 
 .reports-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
     background: transparent;
     border: none;
     color: #2864A8;

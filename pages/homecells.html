@@ -1,0 +1,164 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta name="theme-color" content="#172b4d">
+
+    <title>Homecells</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="../manifest.json">
+
+    <link
+        rel="apple-touch-icon"
+        href="../assets/apple-touch-icon.png"
+    >
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Application Styles -->
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/header.css">
+
+</head>
+
+<body>
+
+    <div id="app-header" data-header-src="../components/header.html"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container reports-wrap reports-main">
+
+        <div id="reports-loading" class="reports-loading">
+            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+            <p>Loading Homecells...</p>
+        </div>
+
+        <div id="reports-error" class="alert alert-danger" role="alert" hidden>
+            <div id="reports-error-text">Unable to load Homecells.</div>
+            <button id="retry-button" class="btn btn-sm btn-danger mt-3" type="button">Try again</button>
+        </div>
+
+        <!-- =================================
+             HOMECELL LISTING
+        ================================== -->
+        
+        <section
+            id="homecell-list-view"
+            hidden
+        >
+        
+            <div class="reports-section-heading">
+        
+                <div class="reports-section-eyebrow">
+                    REPORTING
+                </div>
+        
+                <h2>Your Homecells</h2>
+        
+                <p>
+                    Select a Homecell to view its submitted reports.
+                </p>
+        
+            </div>
+        
+            <!-- Search Homecells -->
+        
+            <div class="homecell-search">
+        
+                <span aria-hidden="true">⌕</span>
+        
+                <input
+                    type="search"
+                    id="homecell-search-input"
+                    placeholder="Search Homecells..."
+                    aria-label="Search Homecells"
+                    autocomplete="off"
+                >
+        
+            </div>
+        
+            <!-- Result count -->
+        
+            <div
+                id="homecell-results-count"
+                class="homecell-results-count"
+                aria-live="polite"
+            ></div>
+        
+            <!-- Homecell cards -->
+        
+            <div
+                id="homecell-list"
+                class="homecell-card-list"
+            ></div>
+
+            <template id="homecell-card-template">
+                <button type="button" class="homecell-card">
+                    <span class="homecell-card-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                    <span class="homecell-card-content">
+                        <span class="homecell-card-name" data-field="name"></span>
+                        <span class="homecell-card-subtitle" data-field="subtitle"></span>
+                    </span>
+                    <span class="homecell-count" data-field="count"></span>
+                    <span class="homecell-card-arrow" aria-hidden="true">›</span>
+                </button>
+            </template>
+        
+            <!-- Empty search results -->
+        
+            <div
+                id="homecell-empty"
+                class="homecell-empty"
+                hidden
+            >
+                <div class="homecell-empty-icon">⌕</div>
+        
+                <strong>No Homecells found</strong>
+        
+                <p>Try searching with a different name.</p>
+            </div>
+        
+            <!-- Homecell pagination -->
+        
+            <nav
+                class="homecell-pagination-container"
+                aria-label="Homecell pages"
+            >
+        
+                <ul
+                    id="homecell-pagination"
+                    class="pagination pagination-sm justify-content-center mb-0"
+                ></ul>
+        
+            </nav>
+
+            <template id="pagination-item-template">
+                <li class="page-item"><button type="button" class="page-link"></button></li>
+            </template>
+        
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/header.js"></script>
+    <script src="../js/homecell-data.js"></script>
+    <script src="../js/homecells.js"></script>
+</body>
+</html>
