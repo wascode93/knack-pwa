@@ -151,6 +151,18 @@
                 id="homecell-list"
                 class="homecell-card-list"
             ></div>
+
+            <template id="homecell-card-template">
+                <button type="button" class="homecell-card">
+                    <span class="homecell-card-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                    <span class="homecell-card-content">
+                        <span class="homecell-card-name" data-field="name"></span>
+                        <span class="homecell-card-subtitle" data-field="subtitle"></span>
+                    </span>
+                    <span class="homecell-count" data-field="count"></span>
+                    <span class="homecell-card-arrow" aria-hidden="true">›</span>
+                </button>
+            </template>
         
             <!-- Empty search results -->
         
@@ -271,6 +283,20 @@
                         <tbody id="reports-table-body">
                         </tbody>
 
+                        <template id="report-row-template">
+                            <tr>
+                                <td data-field="report"></td>
+                                <td data-field="date"></td>
+                                <td data-field="leader"></td>
+                                <td class="text-end" data-field="attendance"></td>
+                                <td><span class="status-pill" data-field="approved"></span></td>
+                            </tr>
+                        </template>
+
+                        <template id="report-empty-template">
+                            <tr><td colspan="5" class="text-center text-secondary py-4">No reports found for this Homecell.</td></tr>
+                        </template>
+
                     </table>
 
                 </div>
@@ -289,6 +315,10 @@
                     ></ul>
 
                 </nav>
+
+                <template id="pagination-item-template">
+                    <li class="page-item"><button type="button" class="page-link"></button></li>
+                </template>
 
             </div>
 
