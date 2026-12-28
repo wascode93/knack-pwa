@@ -73,13 +73,16 @@
                     <span class="new-report-kicker">MEMBER ATTENDANCE</span>
                     <h3 id="attendance-member-name"></h3>
                     <div class="mb-4">
-                        <label class="form-label" for="attendance-services">Church services attended</label>
-                        <select class="form-select attendance-multiselect" id="attendance-services" multiple size="3" aria-describedby="attendance-services-help">
-                            <option value="Edinburgh AM">Edinburgh AM</option>
-                            <option value="Edinburgh PM">Edinburgh PM</option>
-                            <option value="Glasgow AM">Glasgow AM</option>
-                        </select>
-                        <div id="attendance-services-help" class="form-text">Select every service attended. Use Command-click on Mac to select more than one.</div>
+                        <label class="form-label" for="attendance-services-label">Church services attended</label>
+                        <details class="attendance-service-dropdown">
+                            <summary id="attendance-services-label">Select church services</summary>
+                            <div id="attendance-service-options" class="attendance-service-options">
+                                <label><input type="checkbox" value="Edinburgh AM"> Edinburgh AM</label>
+                                <label><input type="checkbox" value="Edinburgh PM"> Edinburgh PM</label>
+                                <label><input type="checkbox" value="Glasgow AM"> Glasgow AM</label>
+                            </div>
+                        </details>
+                        <div class="form-text">Select one or more services attended.</div>
                     </div>
                     <div id="attendance-church-reason-wrap" class="mb-4" hidden>
                         <label class="form-label" for="attendance-church-reason">Reason why absent from church? <span class="required-mark">*</span></label>
