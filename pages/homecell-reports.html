@@ -41,158 +41,19 @@
 
     <div id="app-header" data-header-src="../components/header.html"></div>
 
-    <!-- =================================
-         MAIN CONTENT
-    ================================== -->
-
+    <!-- MAIN CONTENT -->
     <main class="container reports-wrap reports-main">
 
-
-        <!-- =================================
-             LOADING
-        ================================== -->
-
-        <div
-            id="reports-loading"
-            class="reports-loading"
-        >
-
-            <div
-                class="spinner-border text-primary"
-                role="status"
-            >
-                <span class="visually-hidden">
-                    Loading...
-                </span>
-            </div>
-
-            <p>
-                Loading Homecell reports...
-            </p>
-
+        <div id="reports-loading" class="reports-loading">
+            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+            <p>Loading Homecell reports...</p>
         </div>
 
-
-        <!-- =================================
-             ERROR MESSAGE
-        ================================== -->
-
-        <div
-            id="reports-error"
-            class="alert alert-danger"
-            role="alert"
-            hidden
-        >
-
-            <div id="reports-error-text">
-                Unable to load reports.
-            </div>
-
-            <button
-                id="retry-button"
-                class="btn btn-sm btn-danger mt-3"
-                type="button"
-            >
-                Try again
-            </button>
-
+        <div id="reports-error" class="alert alert-danger" role="alert" hidden>
+            <div id="reports-error-text">Unable to load reports.</div>
+            <a href="./homecells.html" class="btn btn-sm btn-outline-danger mt-3">Back to Homecells</a>
+            <button id="retry-button" class="btn btn-sm btn-danger mt-3" type="button">Try again</button>
         </div>
-        
-        <!-- =================================
-             HOMECELL LISTING
-        ================================== -->
-        
-        <section
-            id="homecell-list-view"
-            hidden
-        >
-        
-            <div class="reports-section-heading">
-        
-                <div class="reports-section-eyebrow">
-                    REPORTING
-                </div>
-        
-                <h2>Your Homecells</h2>
-        
-                <p>
-                    Select a Homecell to view its submitted reports.
-                </p>
-        
-            </div>
-        
-            <!-- Search Homecells -->
-        
-            <div class="homecell-search">
-        
-                <span aria-hidden="true">⌕</span>
-        
-                <input
-                    type="search"
-                    id="homecell-search-input"
-                    placeholder="Search Homecells..."
-                    aria-label="Search Homecells"
-                    autocomplete="off"
-                >
-        
-            </div>
-        
-            <!-- Result count -->
-        
-            <div
-                id="homecell-results-count"
-                class="homecell-results-count"
-                aria-live="polite"
-            ></div>
-        
-            <!-- Homecell cards -->
-        
-            <div
-                id="homecell-list"
-                class="homecell-card-list"
-            ></div>
-
-            <template id="homecell-card-template">
-                <button type="button" class="homecell-card">
-                    <span class="homecell-card-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
-                    <span class="homecell-card-content">
-                        <span class="homecell-card-name" data-field="name"></span>
-                        <span class="homecell-card-subtitle" data-field="subtitle"></span>
-                    </span>
-                    <span class="homecell-count" data-field="count"></span>
-                    <span class="homecell-card-arrow" aria-hidden="true">›</span>
-                </button>
-            </template>
-        
-            <!-- Empty search results -->
-        
-            <div
-                id="homecell-empty"
-                class="homecell-empty"
-                hidden
-            >
-                <div class="homecell-empty-icon">⌕</div>
-        
-                <strong>No Homecells found</strong>
-        
-                <p>Try searching with a different name.</p>
-            </div>
-        
-            <!-- Homecell pagination -->
-        
-            <nav
-                class="homecell-pagination-container"
-                aria-label="Homecell pages"
-            >
-        
-                <ul
-                    id="homecell-pagination"
-                    class="pagination pagination-sm justify-content-center mb-0"
-                ></ul>
-        
-            </nav>
-        
-        </section>
 
         <!-- =================================
              INDIVIDUAL HOMECELL REPORTS
@@ -206,17 +67,10 @@
 
             <!-- Back navigation -->
 
-            <button
-                id="back-to-homecells"
-                class="reports-back-button"
-                type="button"
-            >
-
+            <a href="./homecells.html" class="reports-back-button">
                 <span aria-hidden="true">←</span>
-
                 All Homecells
-
-            </button>
+            </a>
 
 
             <!-- Selected Homecell heading -->
@@ -324,21 +178,11 @@
 
         </section>
 
-
     </main>
 
-
-    <!-- =================================
-         JAVASCRIPT
-    ================================== -->
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-    ></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/header.js"></script>
+    <script src="../js/homecell-data.js"></script>
     <script src="../js/homecell-reports.js"></script>
-
-
 </body>
 </html>
