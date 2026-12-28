@@ -7,18 +7,17 @@
 // Change this version when updating
 // your application files.
 
-const CACHE_NAME = "knack-mobile-v2";
+const CACHE_NAME = "knack-mobile-v3";
 
 // Files to cache for offline access.
 
 const APP_FILES = [
     "./",
     "./index.html",
-    "./homecell-reports.html",
-    "./homecell-reports.js",
+    "./pages/homecell-reports.html",
+    "./js/homecell-reports.js",
     "./style.css",
-    "./app.js",
-    "./homecell-reports.js",
+    "./js/app.js",
     "./manifest.json",
     "./assets/icon-192.png",
     "./assets/icon-512.png"
