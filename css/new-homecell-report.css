@@ -207,3 +207,95 @@
         min-width: 94px;
     }
 }
+
+/* Selected Homecell information */
+
+.selected-homecell-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+    margin: 18px 0 0;
+    padding: 16px;
+    border: 1px solid #E3E8EF;
+    border-radius: 10px;
+    background: #F8FAFD;
+}
+
+.selected-homecell-details dt {
+    margin-bottom: 3px;
+    color: #78869A;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.selected-homecell-details dd {
+    margin: 0;
+    color: #26364B;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+/* Match the typography and control sizing used elsewhere in CRC Portal */
+
+.new-report-main .reports-section-heading h2 {
+    font-size: 1.4rem;
+    line-height: 1.3;
+}
+
+.new-report-main .reports-section-heading p {
+    font-size: 0.95rem;
+}
+
+.new-report-card h3 {
+    font-size: 1.2rem;
+    line-height: 1.35;
+}
+
+.new-report-card .form-label {
+    font-size: 0.95rem;
+}
+
+.new-report-card .form-control,
+.new-report-card .form-select {
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.95rem;
+}
+
+.new-report-textarea {
+    min-height: 190px;
+    padding: 12px;
+    font-size: 0.95rem;
+}
+
+.new-report-actions .btn {
+    min-height: 42px;
+    font-size: 0.95rem;
+}
+
+.new-report-progress-copy {
+    font-size: 0.8rem;
+}
+
+.new-report-kicker {
+    font-size: 0.7rem;
+}
+
+:root[data-theme="dark"] .selected-homecell-details {
+    border-color: #40516A;
+    background: #202D40;
+}
+
+:root[data-theme="dark"] .selected-homecell-details dt {
+    color: #AAB8CA;
+}
+
+:root[data-theme="dark"] .selected-homecell-details dd {
+    color: #EAF1FB;
+}
+
+@media (max-width: 576px) {
+    .selected-homecell-details {
+        grid-template-columns: 1fr;
+    }
+}
