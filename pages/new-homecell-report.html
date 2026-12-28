@@ -81,7 +81,7 @@
                             Homecell Date <span class="required-mark">*</span>
                         </label>
                         <input
-                            class="form-control form-control-lg"
+                            class="form-control"
                             id="report-date"
                             name="date"
                             type="date"
@@ -94,7 +94,7 @@
                             Homecell <span class="required-mark">*</span>
                         </label>
                         <select
-                            class="form-select form-select-lg"
+                            class="form-select"
                             id="report-homecell"
                             name="homecell"
                             required
@@ -102,6 +102,29 @@
                             <option value="">Choose a Homecell</option>
                         </select>
                     </div>
+
+                    <dl id="selected-homecell-details" class="selected-homecell-details" hidden>
+                        <div>
+                            <dt>Zone Pastor</dt>
+                            <dd id="homecell-zone-pastor">—</dd>
+                        </div>
+                        <div>
+                            <dt>Zone Overseer</dt>
+                            <dd id="homecell-zone-overseer">—</dd>
+                        </div>
+                        <div>
+                            <dt>Zone Supervisor</dt>
+                            <dd id="homecell-zone-supervisor">—</dd>
+                        </div>
+                        <div>
+                            <dt>Church</dt>
+                            <dd id="homecell-church">—</dd>
+                        </div>
+                        <div>
+                            <dt>Homecell Leader</dt>
+                            <dd id="homecell-leader">—</dd>
+                        </div>
+                    </dl>
                 </section>
 
                 <!-- Step 2: Ice Breaker -->
