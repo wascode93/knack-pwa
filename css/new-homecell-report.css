@@ -208,33 +208,6 @@
     }
 }
 
-/* Selected Homecell information */
-
-.selected-homecell-details {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 20px;
-    margin: 18px 0 0;
-    padding: 16px;
-    border: 1px solid #E3E8EF;
-    border-radius: 10px;
-    background: #F8FAFD;
-}
-
-.selected-homecell-details dt {
-    margin-bottom: 3px;
-    color: #78869A;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.selected-homecell-details dd {
-    margin: 0;
-    color: #26364B;
-    font-size: 0.9rem;
-    overflow-wrap: anywhere;
-}
-
 /* Match the typography and control sizing used elsewhere in CRC Portal */
 
 .new-report-main .reports-section-heading h2 {
