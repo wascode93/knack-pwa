@@ -15,11 +15,11 @@
     <title>Homecell Reports</title>
 
     <!-- PWA -->
-    <link rel="manifest" href="./manifest.json">
+    <link rel="manifest" href="../manifest.json">
 
     <link
         rel="apple-touch-icon"
-        href="./assets/apple-touch-icon.png"
+        href="../assets/apple-touch-icon.png"
     >
 
     <!-- Bootstrap -->
@@ -32,46 +32,14 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
     <!-- Application Styles -->
-    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/header.css">
 
 </head>
 
 <body>
 
-    <!-- =================================
-         PAGE HEADER
-    ================================== -->
-
-    <header class="reports-header">
-
-        <div class="container reports-wrap">
-
-            <div class="reports-header-content">
-
-                <div>
-                    <div class="reports-eyebrow">
-                        KNACK MOBILE
-                    </div>
-
-                    <h1 class="reports-page-title">
-                        Homecell Reports
-                    </h1>
-                </div>
-
-                <a
-                    href="./index.html"
-                    class="reports-home-button"
-                >
-                    <span aria-hidden="true">←</span>
-                    Home
-                </a>
-
-            </div>
-
-        </div>
-
-    </header>
-
+    <div id="app-header" data-header-src="../components/header.html"></div>
 
     <!-- =================================
          MAIN CONTENT
@@ -338,7 +306,8 @@
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
     ></script>
 
-    <script src="./homecell-reports.js"></script>
+    <script src="../js/header.js"></script>
+    <script src="../js/homecell-reports.js"></script>
 
 
 </body>

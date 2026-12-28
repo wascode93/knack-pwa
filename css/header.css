@@ -1,0 +1,92 @@
+/* Shared Knack Mobile header */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #172B4D !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+}
+.header-inner {
+    width: 100%;
+    max-width: 1000px;
+    min-height: 66px;
+    margin: auto;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #FFFFFF !important;
+    text-decoration: none;
+}
+.brand-mark {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: #FFFFFF !important;
+    color: #172B4D !important;
+    font-size: 22px;
+    font-weight: 800;
+}
+.brand-copy { display: flex; flex-direction: column; gap: 2px; }
+.brand-copy strong { color: #FFFFFF !important; font-size: 15px; letter-spacing: -.3px; }
+.brand-copy small { color: #B9C8DC !important; font-size: 9px; font-weight: 700; letter-spacing: 1.7px; }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.header-menu { position: relative; }
+.header-menu summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 15px;
+    border: 1px solid #506582;
+    border-radius: 10px;
+    background: #304665;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+}
+.header-menu summary::-webkit-details-marker { display: none; }
+.header-menu summary::after { content: " ▾"; }
+.header-menu[open] summary::after { content: " ▴"; }
+.header-menu-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 190px;
+    padding: 6px;
+    border: 1px solid #DCE3EC;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(0,0,0,.16);
+}
+.header-menu-panel a {
+    display: block;
+    padding: 11px 12px;
+    border-radius: 8px;
+    color: #26364B;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+.header-menu-panel a:hover,
+.header-menu-panel a:focus { background: #EAF1FB; color: #172B4D; }
+.icon-button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #506582;
+    border-radius: 12px;
+    background: #304665;
+    color: #FFFFFF;
+    font-size: 20px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background .2s ease;
+}
+.icon-button:hover { background: #405879; }
