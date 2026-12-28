@@ -22,6 +22,47 @@ const NewHomecellReport = {
         return this.el(id).value.trim();
     },
 
+    cleanField(value) {
+        return String(value || "")
+            .replace(/<[^>]*>/g, "")
+            .replace(/&nbsp;/g, " ")
+            .trim() || "—";
+    },
+
+    connectionField(record, fieldId) {
+        return HomecellData.getConnectionIdentifier(
+            record[fieldId + "_raw"],
+            record[fieldId]
+        );
+    },
+
+    showSelectedHomecellDetails() {
+        const selected = this.homecells.find(
+            homecell => homecell.id === this.value("report-homecell")
+        );
+        const details = this.el("selected-homecell-details");
+
+        if (!selected) {
+            details.hidden = true;
+            return;
+        }
+
+        const record = selected.record;
+
+        this.el("homecell-zone-pastor").textContent =
+            this.connectionField(record, "field_76");
+        this.el("homecell-zone-overseer").textContent =
+            this.connectionField(record, "field_77");
+        this.el("homecell-zone-supervisor").textContent =
+            this.connectionField(record, "field_54");
+        this.el("homecell-church").textContent =
+            this.cleanField(record.field_987);
+        this.el("homecell-leader").textContent =
+            this.connectionField(record, "field_53");
+
+        details.hidden = false;
+    },
+
     defaultSunday() {
         const date = new Date();
         date.setHours(12, 0, 0, 0);
@@ -232,9 +273,10 @@ const NewHomecellReport = {
             this.homecells = records
                 .map(record => ({
                     id: record.id,
-                    name: String(record.field_51 || "Unnamed Homecell")
-                        .replace(/<[^>]*>/g, "")
-                        .trim()
+                    name: this.cleanField(record.field_51) === "—"
+                        ? "Unnamed Homecell"
+                        : this.cleanField(record.field_51),
+                    record
                 }))
                 .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -249,6 +291,10 @@ const NewHomecellReport = {
                 option.value = homecell.id;
                 option.textContent = homecell.name;
                 select.append(option);
+            });
+
+            select.addEventListener("change", () => {
+                this.showSelectedHomecellDetails();
             });
 
             this.el("new-report-loading").hidden = true;
