@@ -22,6 +22,32 @@ const NewHomecellReport = {
         return this.el(id).value.trim();
     },
 
+    cleanField(value) {
+        return String(value || "")
+            .replace(/<[^>]*>/g, "")
+            .replace(/&nbsp;/g, " ")
+            .trim() || "—";
+    },
+
+    connectionField(record, fieldId) {
+        return HomecellData.getConnectionIdentifier(
+            record[fieldId + "_raw"],
+            record[fieldId]
+        );
+    },
+
+    connectionRecordIds(record, fieldId) {
+        const rawValue = record[fieldId + "_raw"];
+
+        if (!Array.isArray(rawValue)) {
+            return [];
+        }
+
+        return rawValue
+            .map(connection => connection.id)
+            .filter(Boolean);
+    },
+
     defaultSunday() {
         const date = new Date();
         date.setHours(12, 0, 0, 0);
@@ -163,14 +189,32 @@ const NewHomecellReport = {
         try {
             await HomecellData.getAccessToken();
 
+            const selectedHomecell = this.homecells.find(
+                homecell => homecell.id === this.value("report-homecell")
+            );
+
+            if (!selectedHomecell) {
+                throw new Error("Please select a valid Homecell before submitting.");
+            }
+
+            const homecellRecord = selectedHomecell.record;
+
             const payload = {
                 field_82: this.value("report-date"),
-                field_83: [this.value("report-homecell")],
+                field_83: [selectedHomecell.id],
                 field_88: this.value("report-ice-breaker"),
                 field_89: this.value("report-worship"),
                 field_104: this.value("report-word"),
                 field_166: this.value("report-works"),
-                field_105: this.value("report-notes")
+                field_105: this.value("report-notes"),
+                field_115: this.connectionRecordIds(homecellRecord, "field_76"),
+                field_116: this.connectionRecordIds(homecellRecord, "field_77"),
+                field_117: this.connectionRecordIds(homecellRecord, "field_54"),
+                field_118: this.connectionRecordIds(homecellRecord, "field_53"),
+                field_870: this.connectionField(homecellRecord, "field_76"),
+                field_871: this.connectionField(homecellRecord, "field_77"),
+                field_872: this.connectionField(homecellRecord, "field_54"),
+                field_873: this.connectionField(homecellRecord, "field_53")
             };
 
             const response = await fetch(
@@ -232,9 +276,10 @@ const NewHomecellReport = {
             this.homecells = records
                 .map(record => ({
                     id: record.id,
-                    name: String(record.field_51 || "Unnamed Homecell")
-                        .replace(/<[^>]*>/g, "")
-                        .trim()
+                    name: this.cleanField(record.field_51) === "—"
+                        ? "Unnamed Homecell"
+                        : this.cleanField(record.field_51),
+                    record
                 }))
                 .sort((a, b) => a.name.localeCompare(b.name));
 
