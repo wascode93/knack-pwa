@@ -165,7 +165,7 @@ const KnackApp = {
 	
 	        const userName = data.session?.user?.name?.firstName;
 
-			const loggedInUserAccountId = user?.id;
+			const loggedInUserAccountId = data.session?.user?.id;
 
 			// Store user ID for other PWA pages
 			if (loggedInUserAccountId) {
