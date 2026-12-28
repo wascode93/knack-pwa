@@ -335,62 +335,200 @@ const HomecellReports = {
     /* ==========================================
        DISPLAY HOMECELL LIST
     ========================================== */
-
-    renderHomecells() {
-
-        const list = this.el("homecell-list");
-
-        list.replaceChildren();
-
-
-        this.homecells.forEach(homecell => {
-
-            const button = document.createElement("button");
-
-            button.type = "button";
-
-            button.className = "homecell-card";
-
-
-            const name = document.createElement("span");
-
-            name.className = "fw-semibold";
-
-            name.textContent = homecell.name;
-
-
-            const count = document.createElement("span");
-
-            count.className = "homecell-count";
-
-            count.textContent =
-                `${homecell.reports.length} ` +
-                `${homecell.reports.length === 1 ? "report" : "reports"}  ›`;
-
-
-            button.append(name, count);
-
-
-            button.addEventListener("click", () => {
-
-                this.openHomecell(homecell.name);
-
-            });
-
-
-            list.append(button);
-
-        });
-
-
-        this.el("homecell-list-view").hidden = false;
-
-        this.el("homecell-reports-view").hidden = true;
-
-        this.el("reports-error").hidden = true;
-
-    },
-
+    
+   renderHomecells() {
+   
+       const list = this.el("homecell-list");
+       const searchInput = this.el("homecell-search-input");
+       const searchTerm = searchInput.value.trim().toLowerCase();
+   
+       // Filter Homecells by name
+       const filteredHomecells = this.homecells.filter(homecell =>
+           homecell.name.toLowerCase().includes(searchTerm)
+       );
+   
+       // Calculate pagination
+       const total = filteredHomecells.length;
+       const totalPages = Math.ceil(total / this.displayPageSize);
+   
+       // Keep current page within valid range
+       if (totalPages === 0) {
+           this.displayPage = 1;
+       } else if (this.displayPage > totalPages) {
+           this.displayPage = totalPages;
+       }
+   
+       const start = (this.displayPage - 1) * this.displayPageSize;
+   
+       const pageHomecells = filteredHomecells.slice(
+           start,
+           start + this.displayPageSize
+       );
+   
+       list.replaceChildren();
+   
+       // Update result count
+       const resultsCount = this.el("homecell-results-count");
+   
+       resultsCount.textContent = total === 0
+           ? "NO HOMECELLS FOUND"
+           : `SHOWING ${start + 1}–${Math.min(
+               start + this.displayPageSize,
+               total
+           )} OF ${total} HOMECELLS`;
+   
+       // Empty state
+       this.el("homecell-empty").hidden = total !== 0;
+   
+       // Generate Homecell cards
+       pageHomecells.forEach(homecell => {
+   
+           const button = document.createElement("button");
+   
+           button.type = "button";
+           button.className = "homecell-card";
+   
+           // Icon
+           const icon = document.createElement("span");
+   
+           icon.className = "homecell-card-icon";
+           icon.setAttribute("aria-hidden", "true");
+           icon.textContent = "♧";
+   
+           // Content container
+           const content = document.createElement("span");
+   
+           content.className = "homecell-card-content";
+   
+           // Homecell name
+           const name = document.createElement("span");
+   
+           name.className = "homecell-card-name";
+           name.textContent = homecell.name;
+   
+           // Report count subtitle
+           const subtitle = document.createElement("span");
+   
+           subtitle.className = "homecell-card-subtitle";
+           subtitle.textContent =
+               `${homecell.reports.length} submitted ${
+                   homecell.reports.length === 1 ? "report" : "reports"
+               }`;
+   
+           content.append(name, subtitle);
+   
+           // Report count badge
+           const count = document.createElement("span");
+   
+           count.className = "homecell-count";
+           count.textContent = homecell.reports.length;
+   
+           // Arrow
+           const arrow = document.createElement("span");
+   
+           arrow.className = "homecell-card-arrow";
+           arrow.setAttribute("aria-hidden", "true");
+           arrow.textContent = "›";
+   
+           button.append(icon, content, count, arrow);
+   
+           button.addEventListener("click", () => {
+               this.openHomecell(homecell.name);
+           });
+   
+           list.append(button);
+   
+       });
+   
+       // Update Homecell pagination
+       this.renderHomecellPagination(totalPages);
+   
+       // Show listing
+       this.el("homecell-list-view").hidden = false;
+       this.el("homecell-reports-view").hidden = true;
+       this.el("reports-error").hidden = true;
+   
+   },
+	
+	renderHomecellPagination(totalPages) {
+	
+	    const nav = this.el("homecell-pagination");
+	
+	    nav.replaceChildren();
+	
+	    // Hide pagination when only one page exists
+	    if (totalPages <= 1) return;
+	
+	    const addButton = (
+	        label,
+	        page,
+	        disabled,
+	        active = false,
+	        ariaLabel = ""
+	    ) => {
+	
+	        const li = document.createElement("li");
+	
+	        li.className =
+	            `page-item${disabled ? " disabled" : ""}` +
+	            `${active ? " active" : ""}`;
+	
+	        const button = document.createElement("button");
+	
+	        button.type = "button";
+	        button.className = "page-link";
+	        button.textContent = label;
+	        button.disabled = disabled;
+	
+	        if (ariaLabel) {
+	            button.setAttribute("aria-label", ariaLabel);
+	        }
+	
+	        button.addEventListener("click", () => {
+	
+	            this.displayPage = page;
+	
+	            this.renderHomecells();
+	
+	        });
+	
+	        li.append(button);
+	        nav.append(li);
+	
+	    };
+	
+	    // Previous
+	    addButton(
+	        "Previous",
+	        this.displayPage - 1,
+	        this.displayPage === 1,
+	        false,
+	        "Previous page"
+	    );
+	
+	    // Page numbers
+	    for (let page = 1; page <= totalPages; page++) {
+	
+	        addButton(
+	            String(page),
+	            page,
+	            false,
+	            page === this.displayPage,
+	            `Page ${page}`
+	        );
+	
+	    }
+	
+	    // Next
+	    addButton(
+	        "Next",
+	        this.displayPage + 1,
+	        this.displayPage === totalPages,
+	        false,
+	        "Next page"
+	    );
+	
+	},
 
     /* ==========================================
        OPEN INDIVIDUAL HOMECELL
@@ -768,6 +906,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .addEventListener("click", () => {
 
             HomecellReports.selectedHomecell = null;
+			   HomecellReports.displayPage = 1;
 
             HomecellReports
                 .el("homecell-reports-view").hidden = true;
@@ -787,6 +926,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
+
+    // Search Homecells
+    HomecellReports
+        .el("homecell-search-input")
+        .addEventListener("input", () => {
+
+            HomecellReports.displayPage = 1;
+
+            HomecellReports.renderHomecells();
+
+        });
 
     // Start the page
     HomecellReports.init();
