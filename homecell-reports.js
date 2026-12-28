@@ -17,7 +17,7 @@ const HomecellReports = {
 
     objectKey: "object_12",
 
-    rowsPerPage: 100,
+    rowsPerPage: 1000,
 
     displayPageSize: 10,
 
