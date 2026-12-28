@@ -136,7 +136,12 @@ const NewHomecellReport = {
             ...this.memberAnswer(),
             [key]: value
         };
-        this.renderAttendanceMember();
+        if (key === "services") {
+            this.el("attendance-church-reason-wrap").hidden = value.length > 0;
+        }
+        if (key === "homecell") {
+            this.el("attendance-homecell-reason-wrap").hidden = value !== "No";
+        }
     },
 
     renderAttendanceMember() {
@@ -151,14 +156,11 @@ const NewHomecellReport = {
         this.el("attendance-member-next").textContent =
             this.memberIndex === this.members.length - 1 ? "Review attendance" : "Next member";
 
-        const services = this.el("attendance-services");
-        services.replaceChildren();
-        ["Edinburgh AM", "Edinburgh PM", "Glasgow AM"].forEach(service => {
-            const option = document.createElement("option");
-            option.value = service;
-            option.textContent = service;
-            option.selected = answer.services.includes(service);
-            services.append(option);
+        this.el("attendance-services-label").textContent = answer.services.length
+            ? answer.services.join(", ")
+            : "Select church services";
+        this.el("attendance-service-options").querySelectorAll("input[type=checkbox]").forEach(input => {
+            input.checked = answer.services.includes(input.value);
         });
         this.el("attendance-church-reason-wrap").hidden = answer.services.length > 0;
         this.el("attendance-church-reason").value = answer.churchReason;
@@ -172,7 +174,7 @@ const NewHomecellReport = {
         const answer = this.memberAnswer();
         this.attendance[this.memberIndex] = {
             ...answer,
-            services: Array.from(this.el("attendance-services").selectedOptions).map(option => option.value),
+            services: this.memberAnswer().services,
             churchReason: this.el("attendance-church-reason").value.trim(),
             homecell: this.el("attendance-homecell").value,
             homecellReason: this.el("attendance-homecell-reason").value.trim()
@@ -391,10 +393,12 @@ document.addEventListener("DOMContentLoaded", () => {
     NewHomecellReport.el("new-report-back").addEventListener("click", () => NewHomecellReport.back());
     NewHomecellReport.el("homecell-report-form").addEventListener("submit", event => NewHomecellReport.submit(event));
     NewHomecellReport.el("new-report-retry").addEventListener("click", () => window.location.reload());
-    NewHomecellReport.el("attendance-services").addEventListener("change", () => {
-        const answer = NewHomecellReport.memberAnswer();
-        NewHomecellReport.updateMemberAnswer("services",
-            Array.from(NewHomecellReport.el("attendance-services").selectedOptions).map(option => option.value));
+    NewHomecellReport.el("attendance-service-options").addEventListener("change", () => {
+        const selected = Array.from(NewHomecellReport.el("attendance-service-options")
+            .querySelectorAll("input[type=checkbox]:checked")).map(input => input.value);
+        NewHomecellReport.updateMemberAnswer("services", selected);
+        NewHomecellReport.el("attendance-services-label").textContent =
+            selected.length ? selected.join(", ") : "Select church services";
     });
     NewHomecellReport.el("attendance-church-reason").addEventListener("input", event =>
         NewHomecellReport.updateMemberAnswer("churchReason", event.target.value));
