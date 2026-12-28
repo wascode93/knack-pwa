@@ -221,7 +221,7 @@ const NewHomecellReport = {
                         ...this.connectionRecordIds(homecellRecord, "field_119"),
                         ...this.connectionRecordIds(homecellRecord, "field_200")
                     ])
-                ]
+                ].map(id => ({ id }))
             };
 
             const response = await fetch(
