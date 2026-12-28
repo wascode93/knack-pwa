@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b4d">
+  <title>Homecell Reports</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --hc-navy: #172b4d;
+      --hc-blue: #2864a8;
+      --hc-border: #e5eaf0;
+    }
+
+    body {
+      background: var(--bs-tertiary-bg, #f5f7fa);
+    }
+
+    .reports-header {
+      background: var(--hc-navy);
+      color: #fff;
+    }
+
+    .reports-header .btn {
+      color: #fff;
+      border-color: rgba(255,255,255,.55);
+    }
+
+    .reports-header .btn:hover {
+      background: rgba(255,255,255,.12);
+    }
+
+    .reports-wrap {
+      max-width: 1000px;
+    }
+
+    .reports-card {
+      border: 1px solid var(--hc-border);
+      border-radius: 16px;
+      box-shadow: 0 3px 12px rgba(20,40,70,.06);
+    }
+
+    .homecell-choice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      width: 100%;
+      text-align: left;
+      padding: 1rem 1.1rem;
+      background: var(--bs-body-bg);
+      border: 1px solid var(--hc-border);
+      border-radius: 12px;
+      color: var(--bs-body-color);
+    }
+
+    .homecell-choice:hover,
+    .homecell-choice:focus {
+      border-color: var(--hc-blue);
+      box-shadow: 0 0 0 .2rem rgba(40,100,168,.10);
+    }
+
+    .homecell-count {
+      white-space: nowrap;
+      color: var(--bs-secondary-color);
+      font-size: .875rem;
+    }
+
+    .table thead th {
+      white-space: nowrap;
+      color: var(--bs-secondary-color);
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    .status-pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: .25rem .65rem;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+
+    .status-yes {
+      color: #146c43;
+      background: #d1e7dd;
+    }
+
+    .status-no {
+      color: #842029;
+      background: #f8d7da;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="reports-header py-3">
+    <div class="container reports-wrap d-flex align-items-center justify-content-between gap-3">
+
+      <div>
+        <div class="small opacity-75">KNACK MOBILE</div>
+        <h1 class="h4 mb-0">Homecell Reports</h1>
+      </div>
+
+      <a class="btn btn-sm btn-outline-light" href="./index.html">
+        Back to Home
+      </a>
+
+    </div>
+  </header>
+
+
+  <main class="container reports-wrap py-4">
+
+    <!-- Loading -->
+    <div id="reports-loading" class="text-center py-5">
+
+      <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+
+      <p class="mt-3 mb-0 text-secondary">
+        Loading Homecell reports…
+      </p>
+
+    </div>
+
+
+    <!-- Error -->
+    <div id="reports-error" class="alert alert-danger" role="alert" hidden>
+
+      <div id="reports-error-text">
+        Unable to load reports.
+      </div>
+
+      <button id="retry-button" class="btn btn-sm btn-danger mt-2" type="button">
+        Try again
+      </button>
+
+    </div>
+
+
+    <!-- Homecell list -->
+    <section id="homecell-list-view" hidden>
+
+      <div class="mb-3">
+
+        <h2 class="h5 mb-1">
+          Select a Homecell
+        </h2>
+
+        <p class="text-secondary mb-0">
+          Choose a Homecell to view its submitted reports.
+        </p>
+
+      </div>
+
+      <div id="homecell-list" class="d-grid gap-2"></div>
+
+    </section>
+
+
+    <!-- Individual Homecell reports -->
+    <section id="homecell-reports-view" hidden>
+
+      <button
+        id="back-to-homecells"
+        class="btn btn-outline-secondary btn-sm mb-3"
+        type="button"
+      >
+        ← All Homecells
+      </button>
+
+      <div class="reports-card p-3 p-md-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+
+          <div>
+
+            <h2 id="selected-homecell-name" class="h5 mb-1"></h2>
+
+            <p id="selected-homecell-count" class="text-secondary small mb-0"></p>
+
+          </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+          <table class="table table-hover align-middle mb-0">
+
+            <thead>
+
+              <tr>
+                <th scope="col">Report</th>
+                <th scope="col">Date</th>
+                <th scope="col">Homecell Leader</th>
+                <th scope="col" class="text-end">Attendance</th>
+                <th scope="col">Approved</th>
+              </tr>
+
+            </thead>
+
+            <tbody id="reports-table-body"></tbody>
+
+          </table>
+
+        </div>
+
+
+        <!-- Report pagination -->
+        <nav class="pt-3" aria-label="Report pages">
+
+          <ul
+            id="reports-pagination"
+            class="pagination pagination-sm justify-content-center mb-0"
+          ></ul>
+
+        </nav>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="./homecell-reports.js"></script>
+
+</body>
+</html>
