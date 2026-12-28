@@ -164,6 +164,16 @@ const KnackApp = {
 	        const data = await response.json();
 	
 	        const userName = data.session?.user?.name?.firstName;
+
+			const loggedInUserAccountId = user?.id;
+
+			// Store user ID for other PWA pages
+			if (loggedInUserAccountId) {
+				sessionStorage.setItem(
+					"loggedInUserAccountId",
+					loggedInUserAccountId
+				);
+			}
 	
 	        const welcomeHeading =
 	            document.getElementById("welcome-heading");
@@ -329,10 +339,20 @@ const KnackApp = {
 
         this.accessToken = data.access_token;
 
-        sessionStorage.setItem(
-            "knack_refresh_token",
-            data.refresh_token
-        );
+		sessionStorage.setItem(
+		    "knack_access_token",
+		    data.access_token
+		);
+		
+		sessionStorage.setItem(
+		    "knack_refresh_token",
+		    data.refresh_token
+		);
+		
+		sessionStorage.setItem(
+		    "knack_token_expiry",
+		    Date.now() + (data.expires_in * 1000)
+		);
 
 		await this.loadUserDetails();
 
@@ -415,10 +435,20 @@ const KnackApp = {
 
         this.accessToken = data.access_token;
 
-        sessionStorage.setItem(
-            "knack_refresh_token",
-            data.refresh_token
-        );
+		sessionStorage.setItem(
+		    "knack_access_token",
+		    data.access_token
+		);
+		
+		sessionStorage.setItem(
+		    "knack_refresh_token",
+		    data.refresh_token
+		);
+		
+		sessionStorage.setItem(
+		    "knack_token_expiry",
+		    Date.now() + (data.expires_in * 1000)
+		);
 
 		await this.loadUserDetails();
 
