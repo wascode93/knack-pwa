@@ -388,12 +388,12 @@ const HomecellReports = {
            button.type = "button";
            button.className = "homecell-card";
    
-           // Icon
-           const icon = document.createElement("span");
-   
-           icon.className = "homecell-card-icon";
-           icon.setAttribute("aria-hidden", "true");
-           icon.textContent = "♧";
+					// Bootstrap Icons — Group of people
+					const icon = document.createElement("span");
+					
+					icon.className = "homecell-card-icon";
+					icon.setAttribute("aria-hidden", "true");
+					icon.innerHTML = '<i class="bi bi-people-fill"></i>';
    
            // Content container
            const content = document.createElement("span");
