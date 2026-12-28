@@ -1335,3 +1335,301 @@ input:focus-visible {
     }
 
 }
+
+
+/* ==========================================
+   HOMECELL REPORTS — SEARCHABLE DIRECTORY
+========================================== */
+
+/* Search field */
+
+.homecell-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 52px;
+
+    padding: 0 16px;
+    margin-bottom: 18px;
+
+    background: #FFFFFF;
+    border: 1px solid #E3E8EF;
+    border-radius: 12px;
+
+    color: #3974C6;
+    font-size: 22px;
+
+    transition: border-color .2s ease,
+                box-shadow .2s ease;
+}
+
+.homecell-search:focus-within {
+    border-color: #3974C6;
+    box-shadow: 0 0 0 3px rgba(57,116,198,.10);
+}
+
+.homecell-search input {
+    width: 100%;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: #26364B;
+
+    font-size: 14px;
+}
+
+.homecell-search input::placeholder {
+    color: #8995A5;
+}
+
+
+/* Result count */
+
+.homecell-results-count {
+    margin: 0 0 14px;
+
+    color: #78869A;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+
+/* Homecell listing */
+
+.homecell-card-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 11px;
+}
+
+
+/* Individual Homecell card */
+
+.homecell-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 15px 16px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E7ECF2;
+    border-radius: 13px;
+
+    color: #26364B;
+    text-align: left;
+
+    box-shadow: 0 2px 8px rgba(23,43,77,.035);
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
+}
+
+.homecell-card:hover {
+    border-color: #C5D5E9;
+    box-shadow: 0 4px 13px rgba(23,43,77,.07);
+    transform: translateY(-1px);
+}
+
+.homecell-card:focus-visible {
+    outline: 3px solid rgba(57,116,198,.25);
+    outline-offset: 3px;
+}
+
+
+/* Homecell icon */
+
+.homecell-card-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 39px;
+    height: 39px;
+
+    border-radius: 11px;
+
+    background: #EAF1FB;
+    color: #315B96;
+
+    font-size: 18px;
+}
+
+
+/* Homecell name and report count */
+
+.homecell-card-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.homecell-card-name {
+    display: block;
+
+    color: #243F65;
+
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.homecell-card-subtitle {
+    display: block;
+    margin-top: 4px;
+
+    color: #8995A5;
+
+    font-size: 11px;
+}
+
+
+/* Report count badge */
+
+.homecell-count {
+    display: inline-flex;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    padding: 5px 9px;
+
+    background: #EAF1FB;
+    color: #315B96;
+
+    border-radius: 7px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* Arrow */
+
+.homecell-card-arrow {
+    flex-shrink: 0;
+
+    color: #3974C6;
+
+    font-size: 20px;
+    line-height: 1;
+}
+
+
+/* Empty search result */
+
+.homecell-empty {
+    padding: 35px 20px;
+
+    background: #FFFFFF;
+
+    border: 1px dashed #D9E1EB;
+    border-radius: 13px;
+
+    text-align: center;
+}
+
+.homecell-empty-icon {
+    margin-bottom: 10px;
+
+    color: #3974C6;
+    font-size: 27px;
+}
+
+.homecell-empty strong {
+    display: block;
+
+    color: #26364B;
+    font-size: 14px;
+}
+
+.homecell-empty p {
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+
+/* Homecell pagination */
+
+.homecell-pagination-container {
+    padding: 22px 0 5px;
+}
+
+.homecell-pagination-container .page-link {
+    min-width: 34px;
+
+    margin: 0 2px;
+
+    border-color: #E7ECF2;
+    border-radius: 7px !important;
+
+    color: #315B96;
+    text-align: center;
+
+    font-size: 12px;
+}
+
+.homecell-pagination-container .page-item.active .page-link {
+    background: #315B96;
+    border-color: #315B96;
+    color: #FFFFFF;
+}
+
+.homecell-pagination-container .page-item.disabled .page-link {
+    color: #AAB4C1;
+}
+
+
+/* Desktop: two columns */
+
+@media (min-width: 700px) {
+
+    .homecell-card-list {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* Mobile adjustments */
+
+@media (max-width: 576px) {
+
+    .homecell-search {
+        min-height: 49px;
+    }
+
+    .homecell-card {
+        padding: 14px;
+        gap: 11px;
+    }
+
+    .homecell-card-name {
+        font-size: 13px;
+    }
+
+    .homecell-count {
+        font-size: 10px;
+        padding: 5px 7px;
+    }
+
+}
+
