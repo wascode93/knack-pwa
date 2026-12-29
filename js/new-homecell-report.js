@@ -206,7 +206,7 @@ const NewHomecellReport = {
             this.buildAttendanceReview();
             this.el("attendance-form-view").hidden = true;
             this.el("attendance-review-view").hidden = false;
-            this.initialiseAttendanceReviewTooltips();
+            this.el("attendance-review-list").querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => new bootstrap.Tooltip(element));
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
     },
@@ -234,7 +234,7 @@ const NewHomecellReport = {
                 : "";
             churchReason.textContent = churchReasonText;
             churchReason.hidden = !churchReasonText;
-            churchReason.title = churchReasonText;
+
 
             const homecellReason = card.querySelector("[data-homecell-reason]");
             const homecellReasonText = answer.homecell === "No"
@@ -242,7 +242,7 @@ const NewHomecellReport = {
                 : "";
             homecellReason.textContent = homecellReasonText;
             homecellReason.hidden = !homecellReasonText;
-            homecellReason.title = homecellReasonText;
+
 
             card.querySelector("[data-edit-member]").addEventListener("click", () => {
                 this.memberIndex = index;
@@ -254,7 +254,6 @@ const NewHomecellReport = {
             list.append(card);
         });
 
-        // Bootstrap handles the tooltip markup automatically.
     },
 
     async createAttendanceRecord(member, answer, homecellId, date) {
