@@ -232,7 +232,9 @@ const NewHomecellReport = {
                 ? "Reason for absence: " + answer.homecellReason
                 : "";
             absence.textContent = reasonText;
-            absence.title = reasonText;
+            absence.setAttribute("data-bs-toggle", "tooltip");
+            absence.setAttribute("data-bs-placement", "top");
+            absence.setAttribute("data-bs-title", reasonText);
             absence.setAttribute("aria-label", reasonText);
             absence.hidden = answer.homecell !== "No";
             card.querySelector("[data-edit-member]").addEventListener("click", () => {
@@ -243,6 +245,12 @@ const NewHomecellReport = {
                 window.scrollTo({ top: 0, behavior: "smooth" });
             });
             list.append(card);
+            if (reasonText && window.bootstrap?.Tooltip) {
+                window.bootstrap.Tooltip.getOrCreateInstance(absence, {
+                    trigger: "hover focus",
+                    container: "body"
+                });
+            }
         });
     },
 
