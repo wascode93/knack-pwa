@@ -56,7 +56,7 @@
 .new-report-kicker { font-size: .7rem; }
 
 
-/* Compact long absence reasons in the review; the full text is available on hover. */
+/* Keep both absence reasons compact; Bootstrap tooltips expose the full text. */
 .attendance-review-member .attendance-reason-preview {
     display: -webkit-box;
     -webkit-box-orient: vertical;
