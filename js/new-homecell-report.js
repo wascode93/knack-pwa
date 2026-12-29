@@ -8,6 +8,7 @@ const NewHomecellReport = {
     attendance: {},
     savedAttendanceIds: new Set(),
     attendanceFailed: [],
+    homecellReportId: null,
 
     steps: ["Report details", "Ice Breaker", "Worship", "Word", "Works", "Other information", "Review"],
 
@@ -258,10 +259,10 @@ const NewHomecellReport = {
 
     },
 
-    async createAttendanceRecord(member, answer, homecellId, date) {
+    async createAttendanceRecord(member, answer, homecellId, date, reportId) {
         const payload = {
             field_96: [member.id],
-            field_91: date,
+            field_91: [reportId],
             field_92: [homecellId],
             field_93: answer.homecell,
             field_94: answer.homecell === "No" ? answer.homecellReason : "",
@@ -299,7 +300,7 @@ const NewHomecellReport = {
                 const member = this.members[index];
                 if (this.savedAttendanceIds.has(member.id)) continue;
                 try {
-                    await this.createAttendanceRecord(member, this.memberAnswer(index), homecell.id, this.value("report-date"));
+                    await this.createAttendanceRecord(member, this.memberAnswer(index), homecell.id, this.value("report-date"), this.homecellReportId);
                     this.savedAttendanceIds.add(member.id);
                 } catch (error) {
                     failures.push(member.name + ": " + error.message);
@@ -361,6 +362,10 @@ const NewHomecellReport = {
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.message || result.error || "Knack could not save the report.");
+            this.homecellReportId = result.id || result.record?.id;
+            if (!this.homecellReportId) {
+                throw new Error("The report was saved, but Knack did not return its record ID. Attendance cannot be linked.");
+            }
             this.prepareMembers(homecell);
             this.el("new-report-form").hidden = true;
             this.el("attendance-flow").hidden = false;
