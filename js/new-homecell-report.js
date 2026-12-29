@@ -329,8 +329,7 @@ const NewHomecellReport = {
                 field_871: this.connectionField(record, "field_77"),
                 field_872: this.connectionField(record, "field_54"),
                 field_873: this.connectionField(record, "field_53"),
-                field_1026: this.cleanField(record.field_987),
-                field_154: [...this.connectionRecordIds(record, "field_119")].map(id => ({ id }))
+                field_1026: this.cleanField(record.field_987)
             };
             const response = await fetch(HomecellData.apiBase + "/objects/object_12/records", {
                 method: "POST",
