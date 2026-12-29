@@ -54,3 +54,15 @@
 .new-report-main .reports-section-heading p { font-size: .95rem; }
 .new-report-progress-copy { font-size: .8rem; }
 .new-report-kicker { font-size: .7rem; }
+
+
+/* Keep long absence explanations compact in the attendance review.
+   The full text remains available through the native hover tooltip. */
+.attendance-review-member .attendance-reason-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    cursor: help;
+}
