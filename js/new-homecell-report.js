@@ -259,12 +259,12 @@ const NewHomecellReport = {
             field_96: [member.id],
             field_91: date,
             field_92: [homecellId],
-            field_93: answer.homecell === "Yes",
+            field_93: answer.homecell,
             field_94: answer.homecell === "No" ? answer.homecellReason : "",
             // Send every service flag; unselected services must explicitly be false.
-            field_123: Boolean(answer.services.includes("Edinburgh AM")),
-            field_124: Boolean(answer.services.includes("Edinburgh PM")),
-            field_125: Boolean(answer.services.includes("Glasgow AM")),
+            field_123: answer.services.includes("Edinburgh AM") ? "Yes" : "No",
+            field_124: answer.services.includes("Edinburgh PM") ? "Yes" : "No",
+            field_125: answer.services.includes("Glasgow AM") ? "Yes" : "No",
             field_122: answer.services.length === 0 ? answer.churchReason : ""
         };
         const response = await fetch(HomecellData.apiBase + "/objects/object_13/records", {
