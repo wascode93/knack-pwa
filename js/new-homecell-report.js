@@ -206,6 +206,7 @@ const NewHomecellReport = {
             this.buildAttendanceReview();
             this.el("attendance-form-view").hidden = true;
             this.el("attendance-review-view").hidden = false;
+            this.initialiseAttendanceReviewTooltips();
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
     },
@@ -223,20 +224,33 @@ const NewHomecellReport = {
             const answer = this.memberAnswer(index);
             const card = this.el("attendance-review-template").content.cloneNode(true);
             card.querySelector("[data-member-name]").textContent = member.name;
-            card.querySelector("[data-services]").textContent = answer.services.length
-                ? answer.services.join(", ")
-                : "No — Reason: " + answer.churchReason;
+            card.querySelector("[data-services]").textContent =
+                answer.services.length ? answer.services.join(", ") : "No";
             card.querySelector("[data-homecell]").textContent = answer.homecell;
-            const absence = card.querySelector("[data-homecell-reason]");
-            const reasonText = answer.homecell === "No"
+
+            const churchReason = card.querySelector("[data-church-reason]");
+            const churchReasonText = answer.services.length === 0
+                ? "Reason for absence: " + answer.churchReason
+                : "";
+            churchReason.textContent = churchReasonText;
+            churchReason.hidden = !churchReasonText;
+
+            const homecellReason = card.querySelector("[data-homecell-reason]");
+            const homecellReasonText = answer.homecell === "No"
                 ? "Reason for absence: " + answer.homecellReason
                 : "";
-            absence.textContent = reasonText;
-            absence.setAttribute("data-bs-toggle", "tooltip");
-            absence.setAttribute("data-bs-placement", "top");
-            absence.setAttribute("data-bs-title", reasonText);
-            absence.setAttribute("aria-label", reasonText);
-            absence.hidden = answer.homecell !== "No";
+            homecellReason.textContent = homecellReasonText;
+            homecellReason.hidden = !homecellReasonText;
+
+            [churchReason, homecellReason].forEach(element => {
+                const fullText = element.textContent;
+                if (!fullText) return;
+                element.setAttribute("data-bs-toggle", "tooltip");
+                element.setAttribute("data-bs-placement", "top");
+                element.setAttribute("data-bs-title", fullText);
+                element.setAttribute("aria-label", fullText);
+            });
+
             card.querySelector("[data-edit-member]").addEventListener("click", () => {
                 this.memberIndex = index;
                 this.el("attendance-review-view").hidden = true;
@@ -245,13 +259,22 @@ const NewHomecellReport = {
                 window.scrollTo({ top: 0, behavior: "smooth" });
             });
             list.append(card);
-            if (reasonText && window.bootstrap?.Tooltip) {
-                window.bootstrap.Tooltip.getOrCreateInstance(absence, {
+        });
+    },
+
+    initialiseAttendanceReviewTooltips() {
+        if (!window.bootstrap?.Tooltip) {
+            console.error("Bootstrap Tooltip is unavailable on the attendance review page.");
+            return;
+        }
+        this.el("attendance-review-list")
+            .querySelectorAll('[data-bs-toggle="tooltip"]')
+            .forEach(element => {
+                window.bootstrap.Tooltip.getOrCreateInstance(element, {
                     trigger: "hover focus",
                     container: "body"
                 });
-            }
-        });
+            });
     },
 
     async createAttendanceRecord(member, answer, homecellId, date) {
