@@ -225,10 +225,15 @@ const NewHomecellReport = {
             card.querySelector("[data-member-name]").textContent = member.name;
             card.querySelector("[data-services]").textContent = answer.services.length
                 ? answer.services.join(", ")
-                : "No service selected — " + answer.churchReason;
+                : "No — Reason: " + answer.churchReason;
             card.querySelector("[data-homecell]").textContent = answer.homecell;
             const absence = card.querySelector("[data-homecell-reason]");
-            absence.textContent = answer.homecell === "No" ? answer.homecellReason : "";
+            const reasonText = answer.homecell === "No"
+                ? "Reason for absence: " + answer.homecellReason
+                : "";
+            absence.textContent = reasonText;
+            absence.title = reasonText;
+            absence.setAttribute("aria-label", reasonText);
             absence.hidden = answer.homecell !== "No";
             card.querySelector("[data-edit-member]").addEventListener("click", () => {
                 this.memberIndex = index;
@@ -248,9 +253,10 @@ const NewHomecellReport = {
             field_92: [homecellId],
             field_93: answer.homecell === "Yes",
             field_94: answer.homecell === "No" ? answer.homecellReason : "",
-            field_123: answer.services.includes("Edinburgh AM"),
-            field_124: answer.services.includes("Edinburgh PM"),
-            field_125: answer.services.includes("Glasgow AM"),
+            // Always send all three Yes/No values; unselected services are explicitly false.
+            field_123: Boolean(answer.services.includes("Edinburgh AM")),
+            field_124: Boolean(answer.services.includes("Edinburgh PM")),
+            field_125: Boolean(answer.services.includes("Glasgow AM")),
             field_122: answer.services.length === 0 ? answer.churchReason : ""
         };
         const response = await fetch(HomecellData.apiBase + "/objects/object_13/records", {
