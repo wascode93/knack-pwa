@@ -371,6 +371,9 @@ const NewHomecellReport = {
             }
             this.prepareMembers(homecell);
             this.el("new-report-form").hidden = true;
+            this.el("attendance-transition").hidden = false;
+            await new Promise(resolve => setTimeout(resolve, 500));
+            this.el("attendance-transition").hidden = true;
             this.el("attendance-flow").hidden = false;
             this.el("attendance-form-view").hidden = false;
             this.el("attendance-review-view").hidden = true;
