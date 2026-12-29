@@ -230,26 +230,19 @@ const NewHomecellReport = {
 
             const churchReason = card.querySelector("[data-church-reason]");
             const churchReasonText = answer.services.length === 0
-                ? "Reason for absence: " + answer.churchReason
+                ? answer.churchReason
                 : "";
             churchReason.textContent = churchReasonText;
             churchReason.hidden = !churchReasonText;
+            churchReason.title = churchReasonText;
 
             const homecellReason = card.querySelector("[data-homecell-reason]");
             const homecellReasonText = answer.homecell === "No"
-                ? "Reason for absence: " + answer.homecellReason
+                ? answer.homecellReason
                 : "";
             homecellReason.textContent = homecellReasonText;
             homecellReason.hidden = !homecellReasonText;
-
-            [churchReason, homecellReason].forEach(element => {
-                const fullText = element.textContent;
-                if (!fullText) return;
-                element.setAttribute("data-bs-toggle", "tooltip");
-                element.setAttribute("data-bs-placement", "top");
-                element.setAttribute("data-bs-title", fullText);
-                element.setAttribute("aria-label", fullText);
-            });
+            homecellReason.title = homecellReasonText;
 
             card.querySelector("[data-edit-member]").addEventListener("click", () => {
                 this.memberIndex = index;
@@ -260,21 +253,8 @@ const NewHomecellReport = {
             });
             list.append(card);
         });
-    },
 
-    initialiseAttendanceReviewTooltips() {
-        if (!window.bootstrap?.Tooltip) {
-            console.error("Bootstrap Tooltip is unavailable on the attendance review page.");
-            return;
-        }
-        this.el("attendance-review-list")
-            .querySelectorAll('[data-bs-toggle="tooltip"]')
-            .forEach(element => {
-                window.bootstrap.Tooltip.getOrCreateInstance(element, {
-                    trigger: "hover focus",
-                    container: "body"
-                });
-            });
+        // Bootstrap handles the tooltip markup automatically.
     },
 
     async createAttendanceRecord(member, answer, homecellId, date) {
