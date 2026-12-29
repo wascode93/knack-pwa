@@ -233,6 +233,7 @@ const NewHomecellReport = {
                 ? answer.churchReason
                 : "";
             churchReason.textContent = churchReasonText;
+            churchReason.setAttribute("title", churchReasonText);
             churchReason.hidden = !churchReasonText;
 
 
@@ -241,6 +242,7 @@ const NewHomecellReport = {
                 ? answer.homecellReason
                 : "";
             homecellReason.textContent = homecellReasonText;
+            homecellReason.setAttribute("title", homecellReasonText);
             homecellReason.hidden = !homecellReasonText;
 
 
