@@ -158,3 +158,28 @@
   .attendance-kpi-secondary .attendance-kpi{padding:12px;min-height:104px}
   .attendance-kpi-secondary .attendance-kpi strong{font-size:1.55rem}
 }
+
+
+/* Ensure Bootstrap Icons render at the intended size inside KPI icon tiles. */
+.attendance-kpi-primary .kpi-icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 68px;
+  width:68px;
+  height:68px;
+  overflow:hidden;
+}
+.attendance-kpi-primary .kpi-icon .bi{
+  display:inline-block!important;
+  font-family:"bootstrap-icons"!important;
+  font-style:normal!important;
+  font-size:2rem!important;
+  font-weight:normal!important;
+  line-height:1!important;
+  letter-spacing:normal!important;
+}
+@media(max-width:520px){
+  .attendance-kpi-primary .kpi-icon{flex-basis:54px;width:54px;height:54px}
+  .attendance-kpi-primary .kpi-icon .bi{font-size:1.6rem!important}
+}
