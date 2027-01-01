@@ -229,11 +229,12 @@
       const dates=[...byMonth.get(month).values()];
       const churchCounts=dates.map(day=>[...day.values()].filter(member=>member.church).length);
       const homecellCounts=dates.map(day=>[...day.values()].filter(member=>member.homecell).length);
-      const uniqueChurch=new Set();
-      byMonth.get(month).forEach(day=>day.forEach((member,id)=>{if(member.church)uniqueChurch.add(id);}));
+      const monthDates=[...byMonth.get(month).keys()].sort();
+      const finalSunday=monthDates[monthDates.length-1];
+      const monthEndMembers=new Set(byMonth.get(month).get(finalSunday).keys());
       church.push(churchCounts.length?churchCounts.reduce((sum,count)=>sum+count,0)/churchCounts.length:0);
       homecell.push(homecellCounts.length?homecellCounts.reduce((sum,count)=>sum+count,0)/homecellCounts.length:0);
-      uniqueChurchMembers.push(uniqueChurch.size);
+      uniqueChurchMembers.push(monthEndMembers.size);
     });
     return {
       monthKeys:months,
@@ -301,13 +302,13 @@
         const monthKey=trend.monthKeys[config.dataPointIndex];
         const category=config.seriesIndex===0?"church":config.seriesIndex===1?"homecell":"uniqueChurch";
         const people=memberSummaries(list.filter(r=>r.date.startsWith(monthKey)),start,end).filter(p=>category==="church"||category==="uniqueChurch"?p.churchCount>0:p.homecellCount>0);
-        const label=category==="uniqueChurch"?"Unique Church members":category==="church"?"Average Church attendance":"Average Homecell attendance";
+        const label=category==="uniqueChurch"?"Unique Members":category==="church"?"Average Church attendance":"Average Homecell attendance";
         showMemberList(label+" · "+trend.categories[config.dataPointIndex],"Members represented by this monthly point",people);
       }}},
       series:[
         {name:"Avg Church Attendance",data:trend.church},
         {name:"Avg Homecell Attendance",data:trend.homecell},
-        {name:"Unique Church Members",data:trend.uniqueChurchMembers}
+        {name:"Unique Members",data:trend.uniqueChurchMembers}
       ],
       colors:["#315f9b","#2d9b78","#d28b3c"],stroke:{curve:"smooth",width:3},markers:{size:5},
       xaxis:{categories:trend.categories},yaxis:{min:0,labels:{formatter:v=>Math.round(v)}},
