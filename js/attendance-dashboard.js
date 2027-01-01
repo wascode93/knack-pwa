@@ -5,7 +5,9 @@
   const FIELD = { date:"field_234", attendance:"field_462", member:"field_96", homecell:"field_92", church:"field_994", zonePastor:"field_1027", zoneOverseer:"field_970", zoneSupervisor:"field_1028", homecellLeader:"field_1029" };
   const $ = id => document.getElementById(id);
   let records = [];
-  let trendChart = null;\n  let membershipChart = null;\n  let activeTrendMetric = "members";
+  let trendChart = null;
+  let membershipChart = null;
+  let activeTrendMetric = "members";
   let churchChart = null;
   let homecellChart = null;
 
