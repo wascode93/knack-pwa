@@ -227,64 +227,43 @@
   }
   function monthlySnapshotTrend(list,start,end) {
     const months=new Map();
-    list.forEach(r=>{
-      if(!r.date||r.date<start||r.date>end)return;
-      const month=r.date.slice(0,7);
-      if(!months.has(month))months.set(month,new Map());
-      const dates=months.get(month);
-      if(!dates.has(r.date))dates.set(r.date,[]);
-      dates.get(r.date).push(r);
-    });
-    const keys=[...months.keys()].sort(),labels=[],memberCounts=[],churchAverages=[],homecellAverages=[];
+    list.forEach(r=>{if(!r.date||r.date<start||r.date>end)return;const month=r.date.slice(0,7);if(!months.has(month))months.set(month,new Map());const dates=months.get(month);if(!dates.has(r.date))dates.set(r.date,[]);dates.get(r.date).push(r);});
+    const keys=[...months.keys()].sort(),labels=[],memberCounts=[],uniqueChurchMembers=[],churchAverages=[],homecellAverages=[];
     keys.forEach(key=>{
-      const dates=months.get(key),sundays=[...dates.keys()].sort();
-      if(!sundays.length)return;
-      const lastSunday=sundays[sundays.length-1],rows=dates.get(lastSunday);
-      const memberIds=new Set(rows.map(r=>r.memberId||r.memberName).filter(Boolean));
-      labels.push(new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1).toLocaleDateString(undefined,{month:"short",year:"2-digit"}));
-      memberCounts.push(memberIds.size);
-      const allDates=[...dates.keys()];
+      const dates=months.get(key),sundays=[...dates.keys()].sort();if(!sundays.length)return;
+      const rows=dates.get(sundays[sundays.length-1]),memberIds=new Set(rows.map(r=>r.memberId||r.memberName).filter(Boolean));
+      const allDates=[...dates.keys()],churchMembers=new Set();
+      allDates.forEach(date=>dates.get(date).forEach(r=>{const id=r.memberId||r.memberName;if(id&&r.attendance.some(x=>["Edinburgh AM","Edinburgh PM","Glasgow AM"].includes(x)))churchMembers.add(id);}));
       const churchTotal=allDates.reduce((sum,date)=>sum+new Set(dates.get(date).filter(r=>r.attendance.some(x=>["Edinburgh AM","Edinburgh PM","Glasgow AM"].includes(x))).map(r=>r.memberId||r.memberName).filter(Boolean)).size,0);
       const homeTotal=allDates.reduce((sum,date)=>sum+new Set(dates.get(date).filter(r=>r.attendance.includes("Homecell")).map(r=>r.memberId||r.memberName).filter(Boolean)).size,0);
-      churchAverages.push(allDates.length?churchTotal/allDates.length:0);
-      homecellAverages.push(allDates.length?homeTotal/allDates.length:0);
+      labels.push(new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1).toLocaleDateString(undefined,{month:"short",year:"2-digit"}));
+      memberCounts.push(memberIds.size);uniqueChurchMembers.push(churchMembers.size);
+      churchAverages.push(allDates.length?churchTotal/allDates.length:0);homecellAverages.push(allDates.length?homeTotal/allDates.length:0);
     });
-    return {keys,labels,memberCounts,churchAverages,homecellAverages};
+    return {keys,labels,memberCounts,uniqueChurchMembers,churchAverages,homecellAverages};
   }
 
   function renderMembershipTrend(list,start,end) {
-    const trend=monthlySnapshotTrend(list,start,end);
-    if(membershipChart)membershipChart.destroy();
-    const settings={
-      members:{title:"Membership trend",subtitle:"Distinct members recorded on the final available Sunday of each month.",name:"Members",data:trend.memberCounts,format:v=>Math.round(v)},
-      church:{title:"Church attendance trend",subtitle:"Average Church attendance per recorded Sunday, grouped by month.",name:"Church attendance",data:trend.churchAverages,format:v=>Number(v).toFixed(1)},
-      homecell:{title:"Homecell attendance trend",subtitle:"Average Homecell attendance per recorded Sunday, grouped by month.",name:"Homecell attendance",data:trend.homecellAverages,format:v=>Number(v).toFixed(1)}
-    };
-    const selected=settings[activeTrendMetric];
-    $("membership-trend-title").textContent=selected.title;
-    $("membership-trend-subtitle").textContent=selected.subtitle;
-    document.querySelectorAll("[data-trend]").forEach(button=>{
-      const active=button.dataset.trend===activeTrendMetric;
-      button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
-    });
+    const trend=monthlySnapshotTrend(list,start,end);if(membershipChart)membershipChart.destroy();
     membershipChart=new ApexCharts($("membership-trend-chart"),{
       chart:{type:"line",height:300,toolbar:{show:false},fontFamily:"inherit",events:{dataPointSelection:(event,ctx,config)=>{
-        const month=trend.keys[config.dataPointIndex];if(!month)return;
-        const monthRows=list.filter(r=>r.date.startsWith(month));
-        let people;
-        if(activeTrendMetric==="members"){
-          const lastDate=monthRows.map(r=>r.date).sort().pop();
-          people=memberSummaries(monthRows.filter(r=>r.date===lastDate),start,end);
-        }else{
-          people=memberSummaries(monthRows,start,end).filter(p=>activeTrendMetric==="church"?p.churchCount>0:p.homecellCount>0);
-        }
-        showMemberList(selected.name+" · "+trend.labels[config.dataPointIndex],activeTrendMetric==="members"?"Members recorded on the final available Sunday of the month":"Members represented in this monthly attendance trend",people);
+        const month=trend.keys[config.dataPointIndex];if(!month)return;const rows=list.filter(r=>r.date.startsWith(month));
+        const seriesName=ctx.w.config.series[config.seriesIndex].name;let people=[];
+        if(seriesName==="Members"){const lastDate=rows.map(r=>r.date).sort().pop();people=memberSummaries(rows.filter(r=>r.date===lastDate),start,end);}
+        else if(seriesName==="Avg Homecell Attendance")people=memberSummaries(rows,start,end).filter(p=>p.homecellCount>0);
+        else people=memberSummaries(rows,start,end).filter(p=>p.churchCount>0);
+        showMemberList(seriesName+" · "+trend.labels[config.dataPointIndex],seriesName==="Members"?"Members recorded on the final available Sunday of the month":"Unique members represented in this monthly series",people);
       }}},
-      series:[{name:selected.name,data:selected.data}],
-      colors:["#2866a3"],stroke:{curve:"smooth",width:3},markers:{size:5},
-      xaxis:{categories:trend.labels},yaxis:{min:0,labels:{formatter:v=>selected.format(v)}},
-      dataLabels:{enabled:false},grid:{borderColor:"#edf1f5"},noData:{text:"No monthly data for this period."},
-      tooltip:{y:{formatter:v=>selected.format(v)}}
+      series:[
+        {name:"Members",data:trend.memberCounts},
+        {name:"Unique Church Members",data:trend.uniqueChurchMembers},
+        {name:"Avg Church Attendance",data:trend.churchAverages},
+        {name:"Avg Homecell Attendance",data:trend.homecellAverages}
+      ],
+      colors:["#2866a3","#8a5bb5","#315f9b","#2d9b78"],stroke:{curve:"smooth",width:3},markers:{size:5},
+      xaxis:{categories:trend.labels},yaxis:{min:0,labels:{formatter:v=>Math.round(v)}},
+      legend:{position:"top",horizontalAlign:"center"},dataLabels:{enabled:false},grid:{borderColor:"#edf1f5"},
+      noData:{text:"No monthly data for this period."},tooltip:{shared:true,intersect:false,y:{formatter:v=>Number(v).toFixed(1)}}
     });
     membershipChart.render();
   }
@@ -496,7 +475,7 @@
     ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
     $("attendance-reset").addEventListener("click",resetFilters);
     $("member-list-close").addEventListener("click",()=>$("member-list-dialog").close());
-    document.querySelectorAll("[data-trend]").forEach(button=>button.addEventListener("click",()=>{activeTrendMetric=button.dataset.trend;const start=$("attendance-start").value,end=$("attendance-end").value;renderMembershipTrend(getFiltered(),start,end);}));
+
     load();
   });
 })();
