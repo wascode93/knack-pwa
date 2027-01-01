@@ -71,6 +71,94 @@
     const rows=await HomecellData.fetchAllRecords(OBJECT_KEY);
     return rows.map(toRecord).filter(r=>r.date);
   }
+
+  const CACHE_DB = "crc_attendance_dashboard";
+  const CACHE_VERSION = 1;
+  const CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
+  function openAttendanceCache() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB is not available in this browser."));
+        return;
+      }
+      const request = indexedDB.open(CACHE_DB, CACHE_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("attendance")) {
+          db.createObjectStore("attendance", { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains("metadata")) {
+          db.createObjectStore("metadata", { keyPath: "key" });
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not open attendance cache."));
+    });
+  }
+
+  async function readAttendanceCache() {
+    const db = await openAttendanceCache();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(["attendance", "metadata"], "readonly");
+      const recordsRequest = tx.objectStore("attendance").getAll();
+      const metadataRequest = tx.objectStore("metadata").get("lastRefresh");
+      tx.oncomplete = () => {
+        db.close();
+        resolve({
+          records: recordsRequest.result || [],
+          refreshedAt: metadataRequest.result ? metadataRequest.result.value : 0
+        });
+      };
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error || new Error("Could not read attendance cache."));
+      };
+    });
+  }
+
+  async function writeAttendanceCache(list) {
+    const db = await openAttendanceCache();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(["attendance", "metadata"], "readwrite");
+      const attendanceStore = tx.objectStore("attendance");
+      attendanceStore.clear();
+      list.forEach(record => {
+        if (record.id) attendanceStore.put(record);
+      });
+      tx.objectStore("metadata").put({ key: "lastRefresh", value: Date.now(), count: list.length });
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error || new Error("Could not save attendance cache."));
+      };
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error || new Error("Attendance cache update was cancelled."));
+      };
+    });
+  }
+
+  function cacheIsFresh(refreshedAt) {
+    if (!refreshedAt || Date.now() - refreshedAt >= CACHE_MAX_AGE) return false;
+    // Refresh once each Sunday, while retaining the saved data if the network is unavailable.
+    const refreshed = new Date(refreshedAt);
+    const now = new Date();
+    const refreshedSunday = refreshed.getDay() === 0;
+    const refreshedThisWeek = refreshedSunday &&
+      refreshed.getFullYear() === now.getFullYear() &&
+      refreshed.getMonth() === now.getMonth() &&
+      Math.floor((now - refreshed) / (24 * 60 * 60 * 1000)) < 7;
+    return now.getDay() !== 0 || refreshedThisWeek;
+  }
+
+  function showRecords(list) {
+    records = list;
+    populateFilters();
+    resetFilters();
+    $("attendance-content").hidden = false;
+    $("attendance-status").hidden = true;
+  }
   function dateRange(list) {
     const dates=list.map(r=>r.date).filter(Boolean).sort();
     return dates.length?{min:dates[0],max:dates[dates.length-1]}:null;
@@ -171,20 +259,55 @@
     update();
   }
   async function load(force) {
-    const button=$("attendance-refresh");button.disabled=true;
-    $("attendance-status").hidden=false;$("attendance-content").hidden=true;
+    const button=$("attendance-refresh");
+    button.disabled=true;
+    $("attendance-status").hidden=false;
+    $("attendance-content").hidden=true;
     $("attendance-status").classList.remove("error");
     $("attendance-status").innerHTML='<span class="spinner-border spinner-border-sm"></span> '+(force?"Refreshing":"Loading")+' attendance records…';
+
+    let cached = null;
+    if (!force) {
+      try {
+        cached = await readAttendanceCache();
+        if (cached.records.length) {
+          showRecords(cached.records);
+          if (cacheIsFresh(cached.refreshedAt)) {
+            button.disabled = false;
+            return;
+          }
+          $("attendance-status").hidden = false;
+          $("attendance-status").textContent = "Showing saved attendance while checking for updates…";
+        }
+      } catch (cacheError) {
+        console.warn("Attendance cache could not be read:", cacheError);
+      }
+    }
+
     try {
-      records=await fetchAttendance();
-      if(!records.length)throw new Error("No attendance records were returned from Knack.");
-      populateFilters();resetFilters();
-      $("attendance-status").hidden=true;$("attendance-content").hidden=false;
-    } catch(error) {
-      $("attendance-status").classList.add("error");
-      $("attendance-status").textContent="Unable to load attendance: "+error.message;
-      console.error("Attendance dashboard load failed:",error);
-    } finally {button.disabled=false;}
+      const freshRecords = await fetchAttendance();
+      if (!freshRecords.length) throw new Error("No attendance records were returned from Knack.");
+      showRecords(freshRecords);
+      try {
+        await writeAttendanceCache(freshRecords);
+      } catch (cacheError) {
+        console.warn("Attendance data loaded, but could not be saved to IndexedDB:", cacheError);
+      }
+    } catch (error) {
+      if (cached && cached.records.length) {
+        showRecords(cached.records);
+        $("attendance-status").hidden = false;
+        $("attendance-status").classList.add("error");
+        $("attendance-status").textContent = "Showing saved attendance because Knack could not be refreshed: " + error.message;
+        console.error("Attendance refresh failed; using saved data:", error);
+      } else {
+        $("attendance-status").classList.add("error");
+        $("attendance-status").textContent = "Unable to load attendance: " + error.message;
+        console.error("Attendance dashboard load failed:", error);
+      }
+    } finally {
+      button.disabled = false;
+    }
   }
   document.addEventListener("DOMContentLoaded",()=>{
     ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
