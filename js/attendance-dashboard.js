@@ -351,6 +351,9 @@
   }
   function syncPerspective() {
     if(activePerspective==="zone"&&activeZone)refreshHomecellChoices();
+    if(activePerspective==="homecell"&&activeHomecell){
+      activeZone=(records.find(record=>record.homecellName===activeHomecell)||{}).zoneOverseer||activeZone;
+    }
     document.querySelectorAll(".perspective-tab").forEach(tab=>{
       const selected=tab.dataset.perspective===activePerspective;
       tab.classList.toggle("active",selected);tab.setAttribute("aria-selected",String(selected));
