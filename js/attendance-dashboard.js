@@ -192,23 +192,19 @@
   }
   const BAND_LABELS=["Very consistent","Consistent","Moderate","Infrequent","Very infrequent","No attendance"];
   function metrics(list,start,end) {
-    const sundays=sundaysBetween(start,end), sundaySet=new Set(sundays), members=new Map();
+    const sundays=sundaysBetween(start,end),sundaySet=new Set(sundays),members=new Map();
     list.forEach(r=>{
       if(!sundaySet.has(r.date))return;
-      const id=r.memberId||r.memberName;
-      if(!id)return;
-      if(!members.has(id))members.set(id,{church:new Set(),homecell:new Set(),name:r.memberName});
+      const id=r.memberId||r.memberName;if(!id)return;
+      if(!members.has(id))members.set(id,{church:new Set(),homecell:new Set()});
       const m=members.get(id);
       if(r.attendance.some(x=>["Edinburgh AM","Edinburgh PM","Glasgow AM"].includes(x)))m.church.add(r.date);
       if(r.attendance.includes("Homecell"))m.homecell.add(r.date);
     });
-    function category(key) {
-      const dist=[0,0,0,0,0,0];let total=0,reach=0;
-      members.forEach(m=>{
-        const n=m[key].size,p=sundays.length?n/sundays.length*100:0;total+=n;if(n)reach++;
-        const ix=p>=90?0:p>=75?1:p>=50?2:p>=25?3:p>0?4:5;dist[ix]++;
-      });
-      return {average:sundays.length?total/sundays.length:0,reach,distribution:dist};
+    function category(key){
+      const distribution=[0,0,0,0,0,0];let total=0,reach=0;
+      members.forEach(m=>{const count=m[key].size,pct=sundays.length?count/sundays.length*100:0;total+=count;if(count)reach++;distribution[pct>=90?0:pct>=75?1:pct>=50?2:pct>=25?3:pct>0?4:5]++;});
+      return {average:sundays.length?total/sundays.length:0,reach,distribution};
     }
     return {sundays:sundays.length,members:members.size,church:category("church"),homecell:category("homecell")};
   }
@@ -227,29 +223,113 @@
     const months=[...byMonth.keys()].sort();
     return {categories:months.map(m=>{const [y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleDateString(undefined,{month:"short",year:"2-digit"});}),church:months.map(m=>{const people=byMonth.get(m),s=new Set();people.forEach(v=>v.church.forEach(d=>s.add(d)));return s.size?[...people.values()].reduce((a,v)=>a+v.church.size,0)/s.size:0;}),homecell:months.map(m=>{const people=byMonth.get(m),s=new Set();people.forEach(v=>v.homecell.forEach(d=>s.add(d)));return s.size?[...people.values()].reduce((a,v)=>a+v.homecell.size,0)/s.size:0;})};
   }
+  function memberSummaries(list,start,end) {
+    const sundaySet=new Set(sundaysBetween(start,end)),map=new Map();
+    list.forEach(r=>{
+      if(!sundaySet.has(r.date))return;
+      const id=r.memberId||r.memberName;if(!id)return;
+      if(!map.has(id))map.set(id,{id,name:r.memberName,churchDates:new Set(),homecellDates:new Set(),zoneOverseer:r.zoneOverseer||"Unassigned",homecellName:r.homecellName||"Unassigned"});
+      const m=map.get(id);
+      if(r.attendance.some(x=>["Edinburgh AM","Edinburgh PM","Glasgow AM"].includes(x)))m.churchDates.add(r.date);
+      if(r.attendance.includes("Homecell"))m.homecellDates.add(r.date);
+    });
+    return [...map.values()].map(m=>({...m,churchCount:m.churchDates.size,homecellCount:m.homecellDates.size}));
+  }
+
+  function showMemberList(title,description,members) {
+    $("member-list-title").textContent=title;
+    $("member-list-description").textContent=description+" · "+members.length+" members";
+    const search=$("member-list-search"),list=$("member-list-items");
+    function draw(){
+      const term=search.value.trim().toLowerCase();
+      const shown=members.filter(m=>m.name.toLowerCase().includes(term)).sort((a,b)=>a.name.localeCompare(b.name));
+      list.replaceChildren();
+      if(!shown.length){const li=document.createElement("li");li.className="member-list-empty";li.textContent="No matching members.";list.append(li);return;}
+      shown.forEach(m=>{
+        const li=document.createElement("li"),name=document.createElement("strong"),detail=document.createElement("small");
+        name.textContent=m.name;detail.textContent=[m.zoneOverseer,m.homecellName].filter(Boolean).join(" · ");li.append(name,detail);list.append(li);
+      });
+    }
+    search.value="";search.oninput=draw;draw();
+    const dialog=$("member-list-dialog");if(!dialog.open)dialog.showModal();
+  }
+
+  function renderZoneSummary(members) {
+    const zones=new Map();
+    members.forEach(m=>{
+      const key=m.zoneOverseer||"Unassigned";
+      if(!zones.has(key))zones.set(key,{name:key,members:[],church:0,homecell:0});
+      const z=zones.get(key);z.members.push(m);if(m.churchCount)z.church++;if(m.homecellCount)z.homecell++;
+    });
+    const body=$("zone-summary-body");body.replaceChildren();
+    [...zones.values()].sort((a,b)=>a.name.localeCompare(b.name)).forEach(z=>{
+      const church=z.members.length?Math.round(z.church/z.members.length*100):0;
+      const home=z.members.length?Math.round(z.homecell/z.members.length*100):0;
+      const status=church<50?"Needs help":church<70?"Watch":"On track";
+      const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("role","button");
+      [z.name,String(z.members.length),church+"%",home+"%",status].forEach((value,index)=>{const td=document.createElement("td");td.textContent=value;if(index===0)td.className="zone-name";tr.append(td);});
+      const open=()=>showMemberList(z.name,"Zone members",z.members);
+      tr.addEventListener("click",open);tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+      body.append(tr);
+    });
+    if(!zones.size){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No zone data for this selection.";tr.append(td);body.append(tr);}
+  }
+
   function renderCharts(list,start,end,m) {
     const trend=monthlyTrend(list,start,end);
     if(trendChart)trendChart.destroy();
-    trendChart=new ApexCharts($("attendance-trend-chart"),{chart:{type:"line",height:290,toolbar:{show:false},fontFamily:"inherit"},series:[{name:"Church",data:trend.church},{name:"Homecell",data:trend.homecell}],colors:["#315f9b","#2d9b78"],stroke:{curve:"smooth",width:3},markers:{size:4},xaxis:{categories:trend.categories},yaxis:{min:0,labels:{formatter:v=>Math.round(v)}},legend:{position:"top"},noData:{text:"No attendance data for this period."},dataLabels:{enabled:false},grid:{borderColor:"#edf1f5"}});
+    trendChart=new ApexCharts($("attendance-trend-chart"),{
+      chart:{type:"line",height:290,toolbar:{show:false},fontFamily:"inherit",events:{dataPointSelection:(event,ctx,config)=>{
+        const monthKey=trend.monthKeys[config.dataPointIndex],category=config.seriesIndex===0?"church":"homecell";
+        const people=memberSummaries(list.filter(r=>r.date.startsWith(monthKey)),start,end).filter(p=>category==="church"?p.churchCount>0:p.homecellCount>0);
+        showMemberList(category+" attendance · "+trend.categories[config.dataPointIndex],"Members represented by this monthly point",people);
+      }}},
+      series:[{name:"Church",data:trend.church},{name:"Homecell",data:trend.homecell}],
+      colors:["#315f9b","#2d9b78"],stroke:{curve:"smooth",width:3},markers:{size:5},
+      xaxis:{categories:trend.categories},yaxis:{min:0,labels:{formatter:v=>Math.round(v)}},
+      legend:{position:"top"},noData:{text:"No attendance data for this period."},dataLabels:{enabled:false},grid:{borderColor:"#edf1f5"}
+    });
     trendChart.render();
-    const common={chart:{type:"bar",height:300,toolbar:{show:false},fontFamily:"inherit"},plotOptions:{bar:{horizontal:true,borderRadius:5,distributed:true,barHeight:"58%"}},dataLabels:{enabled:true,formatter:v=>Math.round(v),style:{fontSize:"12px"}},xaxis:{categories:BAND_LABELS,labels:{formatter:v=>Math.round(v)}},legend:{show:false},grid:{borderColor:"#edf1f5"},colors:["#287a62","#438d79","#668ba8","#d09a45","#c87955","#aeb8c5"],noData:{text:"No members in this selection."}};
+    function consistencyOptions(key){return {
+      chart:{type:"bar",height:300,toolbar:{show:false},fontFamily:"inherit",events:{dataPointSelection:(event,ctx,config)=>{
+        const denominator=sundaysBetween(start,end).length;
+        const people=memberSummaries(list,start,end).filter(p=>{const pct=denominator?p[key+"Count"]/denominator*100:0;const band=pct>=90?0:pct>=75?1:pct>=50?2:pct>=25?3:pct>0?4:5;return band===config.dataPointIndex;});
+        showMemberList(key+" consistency · "+BAND_LABELS[config.dataPointIndex],"Members in this consistency band",people);
+      }}},
+      plotOptions:{bar:{horizontal:true,borderRadius:5,distributed:true,barHeight:"58%"}},
+      dataLabels:{enabled:true,formatter:v=>Math.round(v),style:{fontSize:"12px"}},
+      xaxis:{categories:BAND_LABELS,labels:{formatter:v=>Math.round(v)}},legend:{show:false},grid:{borderColor:"#edf1f5"},
+      colors:["#287a62","#438d79","#668ba8","#d09a45","#c87955","#aeb8c5"],noData:{text:"No members in this selection."}
+    };}
     if(churchChart)churchChart.destroy();
-    churchChart=new ApexCharts($("church-consistency-chart"),{...common,series:[{name:"Members",data:m.church.distribution}]});churchChart.render();
+    churchChart=new ApexCharts($("church-consistency-chart"),{...consistencyOptions("church"),series:[{name:"Members",data:m.church.distribution}]});churchChart.render();
     if(homecellChart)homecellChart.destroy();
-    homecellChart=new ApexCharts($("homecell-consistency-chart"),{...common,series:[{name:"Members",data:m.homecell.distribution}]});homecellChart.render();
+    homecellChart=new ApexCharts($("homecell-consistency-chart"),{...consistencyOptions("homecell"),series:[{name:"Members",data:m.homecell.distribution}]});homecellChart.render();
   }
   function update() {
     const start=$("attendance-start").value,end=$("attendance-end").value;
-    if(!start||!end||start>end){$("attendance-status").textContent="Please choose a valid date range."; $("attendance-status").classList.add("error");return;}
-    const filtered=getFiltered(),m=metrics(filtered,start,end);
-    $("kpi-church-average").textContent=m.church.average.toFixed(1);
-    $("kpi-homecell-average").textContent=m.homecell.average.toFixed(1);
-    $("kpi-church-reach").textContent=m.church.reach.toLocaleString();
-    $("kpi-homecell-reach").textContent=m.homecell.reach.toLocaleString();
+    if(!start||!end||start>end){$("attendance-status").textContent="Please choose a valid date range.";$("attendance-status").classList.add("error");return;}
+    const filtered=getFiltered(),m=metrics(filtered,start,end),people=memberSummaries(filtered,start,end);
+    const church=people.filter(p=>p.churchCount>0),home=people.filter(p=>p.homecellCount>0);
+    const churchRate=people.length?Math.round(church.length/people.length*100):0,homeRate=people.length?Math.round(home.length/people.length*100):0;
+    $("kpi-total-members").textContent=people.length.toLocaleString();
+    $("kpi-church-average").textContent=m.church.average.toFixed(1);$("kpi-homecell-average").textContent=m.homecell.average.toFixed(1);
+    $("kpi-church-reach").textContent=m.church.reach.toLocaleString();$("kpi-homecell-reach").textContent=m.homecell.reach.toLocaleString();
+    $("kpi-church-rate").textContent=churchRate+"%";$("kpi-homecell-rate").textContent=homeRate+"%";
     $("attendance-period-note").textContent=m.sundays+" Sundays in selected period · "+m.members.toLocaleString()+" members represented by the selected records";
-    $("attendance-footnote").textContent="Consistency is calculated as Sundays attended ÷ "+m.sundays+" Sundays in the selected date range. A member is counted once per Sunday in each category.";
-    renderCharts(filtered,start,end,m);
-    $("attendance-status").classList.remove("error");
+    $("attendance-footnote").textContent="Attendance rates show unique members attending at least once during the selected period. Consistency is Sundays attended ÷ "+m.sundays+" Sundays.";
+    const recent=new Set(sundaysBetween(start,end).slice(-4));
+    const attention=people.filter(p=>!filtered.some(r=>(r.memberId||r.memberName)===p.id&&recent.has(r.date)&&r.attendance.some(x=>["Edinburgh AM","Edinburgh PM","Glasgow AM"].includes(x))));
+    $("needs-attention-count").textContent=attention.length.toLocaleString();
+    $("metric-total-members").onclick=()=>showMemberList("Members in scope","All members represented in this selection",people);
+    $("metric-church-average").onclick=()=>showMemberList("Church attendance","Members attending Church at least once",church);
+    $("metric-homecell-average").onclick=()=>showMemberList("Homecell attendance","Members attending Homecell at least once",home);
+    $("metric-church-reach").onclick=()=>showMemberList("Church reach","Unique members attending Church",church);
+    $("metric-homecell-reach").onclick=()=>showMemberList("Homecell reach","Unique members attending Homecell",home);
+    $("metric-church-rate").onclick=()=>showMemberList("Church attendance rate","Members counted in Church reach",church);
+    $("metric-homecell-rate").onclick=()=>showMemberList("Homecell attendance rate","Members counted in Homecell reach",home);
+    $("metric-needs-attention").onclick=()=>showMemberList("Needs attention","No Church attendance in the latest four Sundays",attention);
+    renderZoneSummary(people);renderCharts(filtered,start,end,m);$("attendance-status").classList.remove("error");
   }
   function resetFilters() {
     const range=dateRange(records);if(!range)return;
@@ -305,6 +385,7 @@
   document.addEventListener("DOMContentLoaded",()=>{
     ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
     $("attendance-reset").addEventListener("click",resetFilters);
+    $("member-list-close").addEventListener("click",()=>$("member-list-dialog").close());
     load();
   });
 })();
