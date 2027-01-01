@@ -202,9 +202,14 @@
   function memberKey(record) { return record.memberId || record.memberName; }
   function recordForHomecell(key) {
     const scoped=activeZone?records.filter(record=>record.zoneOverseer===activeZone):records;
-    return scoped.find(record=>homecellKey(record)===key)||records.find(record=>homecellKey(record)===key);
+    return scoped.find(record=>homecellKey(record)===key)||null;
   }
-  function recordForMember(key) { return records.find(record=>memberKey(record)===key); }
+  function recordForMember(key) {
+    let scoped=records.filter(record=>memberKey(record)===key);
+    if(activeZone)scoped=scoped.filter(record=>record.zoneOverseer===activeZone);
+    if(activeHomecell)scoped=scoped.filter(record=>homecellKey(record)===activeHomecell);
+    return scoped[0]||null;
+  }
   function setContextFromMember(key) {
     const record=recordForMember(key);
     if(!record)return;
@@ -217,10 +222,13 @@
     return records.filter(r=>{
       const inDate=(!start||r.date>=start)&&(!end||r.date<=end);
       const inExistingScope=filters.every(([id,key])=>!$(id).value||r[key]===$(id).value);
+      // Preserve the parent scope at every level: Zone -> Homecell -> Member.
+      const inZone=!activeZone||r.zoneOverseer===activeZone;
+      const inHomecell=!activeHomecell||homecellKey(r)===activeHomecell;
       const inPerspective=activePerspective==="church"||
-        (activePerspective==="zone"&&r.zoneOverseer===activeZone)||
-        (activePerspective==="homecell"&&homecellKey(r)===activeHomecell)||
-        (activePerspective==="member"&&memberKey(r)===activeMember);
+        (activePerspective==="zone"&&inZone)||
+        (activePerspective==="homecell"&&inZone&&inHomecell)||
+        (activePerspective==="member"&&inZone&&inHomecell&&memberKey(r)===activeMember);
       return inDate&&inExistingScope&&inPerspective;
     });
   }
