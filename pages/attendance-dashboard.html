@@ -20,6 +20,15 @@
     </section>
     <div id="attendance-status" class="attendance-status" role="status"><span class="spinner-border spinner-border-sm"></span> Loading attendance records…</div>
     <section id="attendance-content" hidden>
+      <section class="attendance-filters">
+        <div class="filter-heading"><div><h2>Dashboard filters</h2><p>Choose the reporting window used for all dashboard metrics.</p></div><button id="attendance-reset" class="btn btn-link">Reset filters</button></div>
+        <div class="row g-3">
+          <div class="col-12 col-md-4 col-lg-3"><label for="attendance-period">Performance period</label><select id="attendance-period" class="form-select"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="9">9 months</option><option value="12" selected>1 year</option><option value="custom">Custom dates</option></select></div>
+          <div class="col-6 col-md-4 col-lg-3"><label for="attendance-start">From</label><input id="attendance-start" class="form-control" type="date"></div>
+          <div class="col-6 col-md-4 col-lg-3"><label for="attendance-end">To</label><input id="attendance-end" class="form-control" type="date"></div>
+        </div>
+        <div id="attendance-period-note" class="period-note"></div>
+      </section>
       <section class="health-perspectives" aria-label="Church health perspectives">
         <div class="perspective-tabs" role="tablist" aria-label="Health perspective">
           <button type="button" class="perspective-tab active" data-perspective="church" role="tab" aria-selected="true">Church</button>
@@ -35,20 +44,6 @@
             <label id="perspective-member-wrap" hidden>Member<select id="perspective-member" class="form-select"></select></label>
           </div>
         </div>
-      </section>
-      <section class="attendance-filters">
-        <div class="filter-heading"><div><h2>Dashboard filters</h2><p>Choose a date range and leadership scope.</p></div><button id="attendance-reset" class="btn btn-link">Reset filters</button></div>
-        <div class="row g-3">
-          <div class="col-6 col-lg-3"><label for="attendance-start">From</label><input id="attendance-start" class="form-control" type="date"></div>
-          <div class="col-6 col-lg-3"><label for="attendance-end">To</label><input id="attendance-end" class="form-control" type="date"></div>
-          <div class="col-6 col-lg-3"><label for="filter-church">Church</label><select id="filter-church" class="form-select"><option value="">All churches</option></select></div>
-          <div class="col-6 col-lg-3"><label for="filter-zone-pastor">Zone Pastor</label><select id="filter-zone-pastor" class="form-select"><option value="">All zone pastors</option></select></div>
-          <div class="col-6 col-lg-3"><label for="filter-zone-overseer">Zone Overseer</label><select id="filter-zone-overseer" class="form-select"><option value="">All zone overseers</option></select></div>
-          <div class="col-6 col-lg-3"><label for="filter-zone-supervisor">Zone Supervisor</label><select id="filter-zone-supervisor" class="form-select"><option value="">All zone supervisors</option></select></div>
-          <div class="col-6 col-lg-3"><label for="filter-homecell-leader">Homecell Leader</label><select id="filter-homecell-leader" class="form-select"><option value="">All Homecell leaders</option></select></div>
-          <div class="col-6 col-lg-3"><label for="filter-homecell">Homecell</label><select id="filter-homecell" class="form-select"><option value="">All Homecells</option></select></div>
-        </div>
-        <div id="attendance-period-note" class="period-note"></div>
       </section>
       <section class="attendance-kpis">
         <button type="button" class="attendance-kpi" id="metric-total-members"><span>Members in scope</span><strong id="kpi-total-members">—</strong><small>Click to view members</small></button>

@@ -168,12 +168,15 @@
     const dates=list.map(r=>r.date).filter(Boolean).sort();
     return dates.length?{min:dates[0],max:dates[dates.length-1]}:null;
   }
-  function optionsFor(id,key,label) {
-    const select=$(id), previous=select.value;
-    const values=[...new Set(records.map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-    select.replaceChildren(new Option(label,""));
-    values.forEach(v=>select.add(new Option(v,v)));
-    if(values.includes(previous)) select.value=previous;
+  function applyPerformancePeriod(months) {
+    const range=dateRange(records);if(!range)return;
+    const end=new Date(range.max+"T12:00:00");
+    const targetMonth=new Date(end.getFullYear(),end.getMonth()-Number(months),1);
+    const lastDay=new Date(targetMonth.getFullYear(),targetMonth.getMonth()+1,0).getDate();
+    const start=new Date(targetMonth.getFullYear(),targetMonth.getMonth(),Math.min(end.getDate(),lastDay));
+    $("attendance-start").value=iso(start);
+    $("attendance-end").value=range.max;
+    update();
   }
   function fillPerspectiveSelect(id,items,placeholder,selected) {
     const select=$(id);select.replaceChildren(new Option(placeholder,""));
@@ -182,12 +185,6 @@
     else select.value="";
   }
   function populateFilters() {
-    optionsFor("filter-church","church","All churches");
-    optionsFor("filter-zone-pastor","zonePastor","All zone pastors");
-    optionsFor("filter-zone-overseer","zoneOverseer","All zone overseers");
-    optionsFor("filter-zone-supervisor","zoneSupervisor","All zone supervisors");
-    optionsFor("filter-homecell-leader","homecellLeader","All Homecell leaders");
-    optionsFor("filter-homecell","homecellName","All Homecells");
     const zones=[...new Set(records.map(r=>r.zoneOverseer).filter(Boolean))].sort();
     fillPerspectiveSelect("perspective-zone",zones.map(v=>({value:v,label:v})),"Choose a Zone",activeZone);
     activeZone=$("perspective-zone").value;
@@ -218,10 +215,8 @@
   }
   function getFiltered() {
     const start=$("attendance-start").value,end=$("attendance-end").value;
-    const filters=[["filter-church","church"],["filter-zone-pastor","zonePastor"],["filter-zone-overseer","zoneOverseer"],["filter-zone-supervisor","zoneSupervisor"],["filter-homecell-leader","homecellLeader"],["filter-homecell","homecellName"]];
     return records.filter(r=>{
       const inDate=(!start||r.date>=start)&&(!end||r.date<=end);
-      const inExistingScope=filters.every(([id,key])=>!$(id).value||r[key]===$(id).value);
       // Preserve the parent scope at every level: Zone -> Homecell -> Member.
       const inZone=!activeZone||r.zoneOverseer===activeZone;
       const inHomecell=!activeHomecell||homecellKey(r)===activeHomecell;
@@ -229,7 +224,7 @@
         (activePerspective==="zone"&&inZone)||
         (activePerspective==="homecell"&&inZone&&inHomecell)||
         (activePerspective==="member"&&inZone&&inHomecell&&memberKey(r)===activeMember);
-      return inDate&&inExistingScope&&inPerspective;
+      return inDate&&inPerspective;
     });
   }
   function sundaysBetween(start,end) {
@@ -502,10 +497,8 @@
   }
   function resetFilters() {
     const range=dateRange(records);if(!range)return;
-    $("attendance-start").value=range.min.slice(0,4)+"-01-01";
-    $("attendance-end").value=range.max;
-    ["filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).value="");
-    update();
+    $("attendance-period").value="12";
+    applyPerformancePeriod(12);
   }
   async function load() {
     $("attendance-status").hidden=false;
@@ -552,7 +545,13 @@
     }
   }
   document.addEventListener("DOMContentLoaded",()=>{
-    ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
+    $("attendance-period").addEventListener("change",event=>{
+      if(event.target.value!=="custom")applyPerformancePeriod(Number(event.target.value));
+    });
+    ["attendance-start","attendance-end"].forEach(id=>$(id).addEventListener("change",()=>{
+      $("attendance-period").value="custom";
+      update();
+    }));
     $("attendance-reset").addEventListener("click",resetFilters);
     $("member-list-close").addEventListener("click",()=>$("member-list-dialog").close());
     document.querySelectorAll(".perspective-tab").forEach(tab=>tab.addEventListener("click",()=>{
