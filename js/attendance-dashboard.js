@@ -195,10 +195,15 @@
     refreshMemberChoices();
   }
   function homecellKey(record) {
-    return record.homecellId ? "id:"+record.homecellId : "name:"+JSON.stringify([record.zoneOverseer||"",record.homecellName||""]);
+    const leader=String(record.homecellLeader||"").trim().toLocaleLowerCase();
+    if(leader)return "leader:"+leader;
+    return "unassigned:"+JSON.stringify([record.zoneOverseer||"",record.homecellName||""]);
   }
   function memberKey(record) { return record.memberId || record.memberName; }
-  function recordForHomecell(key) { return records.find(record=>homecellKey(record)===key); }
+  function recordForHomecell(key) {
+    const scoped=activeZone?records.filter(record=>record.zoneOverseer===activeZone):records;
+    return scoped.find(record=>homecellKey(record)===key)||records.find(record=>homecellKey(record)===key);
+  }
   function recordForMember(key) { return records.find(record=>memberKey(record)===key); }
   function setContextFromMember(key) {
     const record=recordForMember(key);
@@ -283,7 +288,7 @@
     list.forEach(r=>{
       if(!sundaySet.has(r.date))return;
       const id=r.memberId||r.memberName;if(!id)return;
-      if(!map.has(id))map.set(id,{id,name:r.memberName,churchDates:new Set(),homecellDates:new Set(),zoneOverseer:r.zoneOverseer||"Unassigned",homecellName:r.homecellName||"Unassigned",homecellId:r.homecellId||""});
+      if(!map.has(id))map.set(id,{id,name:r.memberName,churchDates:new Set(),homecellDates:new Set(),zoneOverseer:r.zoneOverseer||"Unassigned",homecellName:r.homecellName||"Unassigned",homecellLeader:r.homecellLeader||"",homecellId:r.homecellId||""});
       const m=map.get(id);
       if(r.attendance.some(x=>["Edinburgh AM","Edinburgh PM","Glasgow AM"].includes(x)))m.churchDates.add(r.date);
       if(r.attendance.includes("Homecell"))m.homecellDates.add(r.date);
@@ -333,7 +338,7 @@
   function renderHomecellSummary(members) {
     const groups=new Map();
     members.forEach(member=>{
-      const key=JSON.stringify([member.zoneOverseer||"",member.homecellId||"",member.homecellName||"Unassigned"]);
+      const key=JSON.stringify([member.zoneOverseer||"",homecellKey(member)]);
       if(!groups.has(key))groups.set(key,{key,name:member.homecellName||"Unassigned",zone:member.zoneOverseer||"",members:[],church:0,homecell:0});
       const group=groups.get(key);group.members.push(member);
       if(member.churchCount)group.church++;if(member.homecellCount)group.homecell++;
@@ -348,7 +353,7 @@
       const open=()=>{
         const source=group.members[0];
         activeZone=source.zoneOverseer==="Unassigned"?"":source.zoneOverseer;
-        activeHomecell=source.homecellId?"id:"+source.homecellId:"name:"+JSON.stringify([activeZone,source.homecellName||""]);
+        activeHomecell=homecellKey(source);
         activeMember="";activePerspective="homecell";syncPerspective();update();
       };
       row.addEventListener("click",open);row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
@@ -361,14 +366,14 @@
     const unique=new Map();
     scoped.filter(record=>record.homecellName).forEach(record=>{
       const key=homecellKey(record);
-      if(!unique.has(key))unique.set(key,{value:key,label:record.homecellName});
+      if(!unique.has(key))unique.set(key,{value:key,label:record.homecellName+(record.homecellLeader?" · "+record.homecellLeader:"")});
     });
     fillPerspectiveSelect("perspective-homecell",[...unique.values()].sort((a,b)=>a.label.localeCompare(b.label)),"Choose a Homecell",activeHomecell);
     activeHomecell=$("perspective-homecell").value;
   }
   function refreshMemberChoices() {
     let scoped=records;
-    if(activeHomecell)scoped=scoped.filter(record=>homecellKey(record)===activeHomecell);
+    if(activeHomecell)scoped=scoped.filter(record=>homecellKey(record)===activeHomecell&&(!activeZone||record.zoneOverseer===activeZone));
     else if(activeZone)scoped=scoped.filter(record=>record.zoneOverseer===activeZone);
     const members=[...new Map(scoped.map(record=>[memberKey(record),{value:memberKey(record),label:record.memberName}])).values()].sort((a,b)=>a.label.localeCompare(b.label));
     fillPerspectiveSelect("perspective-member",members,"Choose a member",activeMember);
