@@ -8,6 +8,11 @@
   let trendChart = null;
   let churchChart = null;
   let homecellChart = null;
+  let activePerspective = "church";
+  let activeZone = "";
+  let activeHomecell = "";
+  let activeMember = "";
+
 
   function plain(value) {
     if (value === null || value === undefined) return "";
@@ -170,6 +175,12 @@
     values.forEach(v=>select.add(new Option(v,v)));
     if(values.includes(previous)) select.value=previous;
   }
+  function fillPerspectiveSelect(id,items,placeholder,selected) {
+    const select=$(id);select.replaceChildren(new Option(placeholder,""));
+    items.forEach(item=>select.add(new Option(item.label,item.value)));
+    if(items.some(item=>item.value===selected))select.value=selected;
+    else if(items.length){select.value=items[0].value;}
+  }
   function populateFilters() {
     optionsFor("filter-church","church","All churches");
     optionsFor("filter-zone-pastor","zonePastor","All zone pastors");
@@ -177,11 +188,28 @@
     optionsFor("filter-zone-supervisor","zoneSupervisor","All zone supervisors");
     optionsFor("filter-homecell-leader","homecellLeader","All Homecell leaders");
     optionsFor("filter-homecell","homecellName","All Homecells");
+    const zones=[...new Set(records.map(r=>r.zoneOverseer).filter(Boolean))].sort();
+    const homecells=[...new Set(records.map(r=>r.homecellName).filter(Boolean))].sort();
+    const members=[...new Map(records.map(r=>[r.memberId||r.memberName,{value:r.memberId||r.memberName,label:r.memberName}])).values()].sort((a,b)=>a.label.localeCompare(b.label));
+    fillPerspectiveSelect("perspective-zone",zones.map(v=>({value:v,label:v})),"Choose a Zone",activeZone);
+    activeZone=$("perspective-zone").value;
+    fillPerspectiveSelect("perspective-homecell",homecells.map(v=>({value:v,label:v})),"Choose a Homecell",activeHomecell);
+    activeHomecell=$("perspective-homecell").value;
+    fillPerspectiveSelect("perspective-member",members,"Choose a member",activeMember);
+    activeMember=$("perspective-member").value;
   }
   function getFiltered() {
     const start=$("attendance-start").value,end=$("attendance-end").value;
     const filters=[["filter-church","church"],["filter-zone-pastor","zonePastor"],["filter-zone-overseer","zoneOverseer"],["filter-zone-supervisor","zoneSupervisor"],["filter-homecell-leader","homecellLeader"],["filter-homecell","homecellName"]];
-    return records.filter(r=>(!start||r.date>=start)&&(!end||r.date<=end)&&filters.every(([id,key])=>!$(id).value||r[key]===$(id).value));
+    return records.filter(r=>{
+      const inDate=(!start||r.date>=start)&&(!end||r.date<=end);
+      const inExistingScope=filters.every(([id,key])=>!$(id).value||r[key]===$(id).value);
+      const inPerspective=activePerspective==="church"||
+        (activePerspective==="zone"&&r.zoneOverseer===activeZone)||
+        (activePerspective==="homecell"&&r.homecellName===activeHomecell)||
+        (activePerspective==="member"&&(r.memberId||r.memberName)===activeMember);
+      return inDate&&inExistingScope&&inPerspective;
+    });
   }
   function sundaysBetween(start,end) {
     const result=[]; const d=new Date(start+"T12:00:00"); const last=new Date(end+"T12:00:00");
@@ -287,13 +315,50 @@
       const status=church<50?"Needs help":church<70?"Watch":"On track";
       const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("role","button");
       [z.name,String(z.members.length),church+"%",home+"%",status].forEach((value,index)=>{const td=document.createElement("td");td.textContent=value;if(index===0)td.className="zone-name";tr.append(td);});
-      const open=()=>showMemberList(z.name,"Zone members",z.members);
+      const open=()=>{activeZone=z.name;activePerspective="zone";syncPerspective();update();};
       tr.addEventListener("click",open);tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
       body.append(tr);
     });
     if(!zones.size){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No zone data for this selection.";tr.append(td);body.append(tr);}
   }
 
+  function renderHomecellSummary(members) {
+    const groups=new Map();
+    members.forEach(member=>{
+      const key=member.homecellName||"Unassigned";
+      if(!groups.has(key))groups.set(key,{name:key,members:[],church:0,homecell:0});
+      const group=groups.get(key);group.members.push(member);
+      if(member.churchCount)group.church++;if(member.homecellCount)group.homecell++;
+    });
+    const body=$("homecell-summary-body");body.replaceChildren();
+    [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name)).forEach(group=>{
+      const church=group.members.length?Math.round(group.church/group.members.length*100):0;
+      const home=group.members.length?Math.round(group.homecell/group.members.length*100):0;
+      const signal=home<40?"Review":home<65?"Watch":"Steady";
+      const row=document.createElement("tr");row.tabIndex=0;row.setAttribute("role","button");
+      [group.name,String(group.members.length),church+"%",home+"%",signal].forEach((value,index)=>{const cell=document.createElement("td");cell.textContent=value;if(index===0)cell.className="zone-name";row.append(cell);});
+      const open=()=>{activeHomecell=group.name;activePerspective="homecell";syncPerspective();update();};
+      row.addEventListener("click",open);row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
+      body.append(row);
+    });
+    if(!groups.size){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="No Homecell data in this selection.";row.append(cell);body.append(row);}
+  }
+  function syncPerspective() {
+    document.querySelectorAll(".perspective-tab").forEach(tab=>{
+      const selected=tab.dataset.perspective===activePerspective;
+      tab.classList.toggle("active",selected);tab.setAttribute("aria-selected",String(selected));
+    });
+    $("perspective-zone-wrap").hidden=activePerspective!=="zone";
+    $("perspective-homecell-wrap").hidden=activePerspective!=="homecell";
+    $("perspective-member-wrap").hidden=activePerspective!=="member";
+    const names={church:"Church overview",zone:"Church › "+(activeZone||"Select Zone"),homecell:(activeZone?activeZone+" › ":"")+"Homecell › "+(activeHomecell||"Select Homecell"),member:"Member › "+(($("perspective-member").selectedOptions[0]||{}).textContent||"Select member")};
+    $("perspective-breadcrumb").textContent=names[activePerspective];
+    $("zone-summary-panel").hidden=activePerspective!=="church";
+    $("homecell-summary-panel").hidden=!(activePerspective==="church"||activePerspective==="zone");
+    $("needs-attention-panel").hidden=activePerspective==="member";
+    $("trend-heading").textContent=activePerspective==="church"?"Church growth and attendance":activePerspective==="zone"?"Zone growth and attendance":activePerspective==="homecell"?"Homecell growth and attendance":"Member attendance history";
+    $("trend-description").textContent=activePerspective==="church"?"Membership and average attendance trends across CRC.":activePerspective==="zone"?"Trends for the selected Zone.":activePerspective==="homecell"?"Trends for the selected Homecell.":"Church and Homecell attendance for the selected member.";
+  }
   function renderCharts(list,start,end,m) {
     const trend=monthlyTrend(list,start,end);
     if(trendChart)trendChart.destroy();
@@ -354,7 +419,7 @@
     $("metric-church-rate").onclick=()=>showMemberList("Church attendance rate","Members counted in Church reach",church);
     $("metric-homecell-rate").onclick=()=>showMemberList("Homecell attendance rate","Members counted in Homecell reach",home);
     $("metric-needs-attention").onclick=()=>showMemberList("Needs attention","No Church attendance in the latest four Sundays",attention);
-    renderZoneSummary(people);renderCharts(filtered,start,end,m);$("attendance-status").classList.remove("error");
+    renderZoneSummary(people);renderHomecellSummary(people);renderCharts(filtered,start,end,m);$("attendance-status").classList.remove("error");
   }
   function resetFilters() {
     const range=dateRange(records);if(!range)return;
@@ -411,7 +476,18 @@
     ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
     $("attendance-reset").addEventListener("click",resetFilters);
     $("member-list-close").addEventListener("click",()=>$("member-list-dialog").close());
+    document.querySelectorAll(".perspective-tab").forEach(tab=>tab.addEventListener("click",()=>{
+      activePerspective=tab.dataset.perspective;
+      if(activePerspective==="zone"&&!activeZone)activeZone=$("perspective-zone").value;
+      if(activePerspective==="homecell"&&!activeHomecell)activeHomecell=$("perspective-homecell").value;
+      if(activePerspective==="member"&&!activeMember)activeMember=$("perspective-member").value;
+      syncPerspective();update();
+    }));
+    $("perspective-zone").addEventListener("change",event=>{activeZone=event.target.value;activePerspective="zone";syncPerspective();update();});
+    $("perspective-homecell").addEventListener("change",event=>{activeHomecell=event.target.value;activePerspective="homecell";syncPerspective();update();});
+    $("perspective-member").addEventListener("change",event=>{activeMember=event.target.value;activePerspective="member";syncPerspective();update();});
 
+    syncPerspective();
     load();
   });
 })();
