@@ -140,16 +140,16 @@
   }
 
   function cacheIsFresh(refreshedAt) {
-    if (!refreshedAt || Date.now() - refreshedAt >= CACHE_MAX_AGE) return false;
-    // Refresh once each Sunday, while retaining the saved data if the network is unavailable.
-    const refreshed = new Date(refreshedAt);
+    if (!refreshedAt) return false;
+    // The cache is fresh for the current Sunday-to-Saturday week.
+    // Comparing with the local start of this week also works across month/year boundaries.
     const now = new Date();
-    const refreshedSunday = refreshed.getDay() === 0;
-    const refreshedThisWeek = refreshedSunday &&
-      refreshed.getFullYear() === now.getFullYear() &&
-      refreshed.getMonth() === now.getMonth() &&
-      Math.floor((now - refreshed) / (24 * 60 * 60 * 1000)) < 7;
-    return now.getDay() !== 0 || refreshedThisWeek;
+    const startOfThisWeek = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - now.getDay()
+    ).getTime();
+    return refreshedAt >= startOfThisWeek;
   }
 
   function showRecords(list) {
@@ -265,20 +265,18 @@
     $("attendance-status").innerHTML='<span class="spinner-border spinner-border-sm"></span> Loading attendance records…';
 
     let cached = null;
-    if (!force) {
-      try {
-        cached = await readAttendanceCache();
-        if (cached.records.length) {
-          showRecords(cached.records);
-          if (cacheIsFresh(cached.refreshedAt)) {
-            return;
-          }
-          $("attendance-status").hidden = false;
-          $("attendance-status").textContent = "Showing saved attendance while checking for updates…";
+    try {
+      cached = await readAttendanceCache();
+      if (cached.records.length) {
+        showRecords(cached.records);
+        if (cacheIsFresh(cached.refreshedAt)) {
+          return;
         }
-      } catch (cacheError) {
-        console.warn("Attendance cache could not be read:", cacheError);
+        $("attendance-status").hidden = false;
+        $("attendance-status").textContent = "Showing saved attendance while checking for updates…";
       }
+    } catch (cacheError) {
+      console.warn("Attendance cache could not be read:", cacheError);
     }
 
     try {
@@ -307,6 +305,6 @@
   document.addEventListener("DOMContentLoaded",()=>{
     ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
     $("attendance-reset").addEventListener("click",resetFilters);
-    load(false);
+    load();
   });
 })();
