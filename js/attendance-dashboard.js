@@ -168,12 +168,38 @@
     const dates=list.map(r=>r.date).filter(Boolean).sort();
     return dates.length?{min:dates[0],max:dates[dates.length-1]}:null;
   }
-  function optionsFor(id,key,label) {
-    const select=$(id), previous=select.value;
-    const values=[...new Set(records.map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  function optionsFor(id,key,label,source) {
+    const select=$(id),previous=select.value;
+    const values=[...new Set(source.map(record=>record[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     select.replaceChildren(new Option(label,""));
-    values.forEach(v=>select.add(new Option(v,v)));
-    if(values.includes(previous)) select.value=previous;
+    values.forEach(value=>select.add(new Option(value,value)));
+    select.value=values.includes(previous)?previous:"";
+  }
+  const DASHBOARD_FILTERS=[
+    ["filter-church","church","All churches"],
+    ["filter-zone-pastor","zonePastor","All zone pastors"],
+    ["filter-zone-overseer","zoneOverseer","All zone overseers"],
+    ["filter-zone-supervisor","zoneSupervisor","All zone supervisors"],
+    ["filter-homecell-leader","homecellLeader","All Homecell leaders"],
+    ["filter-homecell","homecellName","All Homecells"]
+  ];
+  function refreshDashboardFilters() {
+    const start=$("attendance-start").value,end=$("attendance-end").value;
+    let scoped=records.filter(record=>(!start||record.date>=start)&&(!end||record.date<=end));
+    DASHBOARD_FILTERS.forEach(([id,key,label])=>{
+      optionsFor(id,key,label,scoped);
+      const selected=$(id).value;
+      if(selected)scoped=scoped.filter(record=>record[key]===selected);
+    });
+  }
+  function applyPerformancePeriod(months) {
+    const range=dateRange(records);if(!range)return;
+    const end=new Date(range.max+"T12:00:00");
+    const start=new Date(end.getFullYear(),end.getMonth()-(Number(months)-1),1);
+    $("attendance-start").value=iso(start);
+    $("attendance-end").value=range.max;
+    refreshDashboardFilters();
+    update();
   }
   function fillPerspectiveSelect(id,items,placeholder,selected) {
     const select=$(id);select.replaceChildren(new Option(placeholder,""));
@@ -182,12 +208,7 @@
     else select.value="";
   }
   function populateFilters() {
-    optionsFor("filter-church","church","All churches");
-    optionsFor("filter-zone-pastor","zonePastor","All zone pastors");
-    optionsFor("filter-zone-overseer","zoneOverseer","All zone overseers");
-    optionsFor("filter-zone-supervisor","zoneSupervisor","All zone supervisors");
-    optionsFor("filter-homecell-leader","homecellLeader","All Homecell leaders");
-    optionsFor("filter-homecell","homecellName","All Homecells");
+    refreshDashboardFilters();
     const zones=[...new Set(records.map(r=>r.zoneOverseer).filter(Boolean))].sort();
     fillPerspectiveSelect("perspective-zone",zones.map(v=>({value:v,label:v})),"Choose a Zone",activeZone);
     activeZone=$("perspective-zone").value;
@@ -502,10 +523,9 @@
   }
   function resetFilters() {
     const range=dateRange(records);if(!range)return;
-    $("attendance-start").value=range.min.slice(0,4)+"-01-01";
-    $("attendance-end").value=range.max;
-    ["filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).value="");
-    update();
+    DASHBOARD_FILTERS.forEach(([id])=>$(id).value="");
+    $("attendance-period").value="12";
+    applyPerformancePeriod(12);
   }
   async function load() {
     $("attendance-status").hidden=false;
@@ -552,7 +572,22 @@
     }
   }
   document.addEventListener("DOMContentLoaded",()=>{
-    ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
+    $("attendance-period").addEventListener("change",event=>{
+      if(event.target.value!=="custom")applyPerformancePeriod(Number(event.target.value));
+    });
+    ["attendance-start","attendance-end"].forEach(id=>$(id).addEventListener("change",()=>{
+      $("attendance-period").value="custom";
+      refreshDashboardFilters();
+      update();
+    }));
+    DASHBOARD_FILTERS.forEach(([id],index)=>$(id).addEventListener("change",()=>{
+      // Rebuild this filter and every child from the current parent scope.
+      const previous=DASHBOARD_FILTERS.slice(index+1).map(([child])=>[child,$(child).value]);
+      refreshDashboardFilters();
+      previous.forEach(([child,value])=>{if([...$(child).options].some(option=>option.value===value))$(child).value=value;});
+      refreshDashboardFilters();
+      update();
+    }));
     $("attendance-reset").addEventListener("click",resetFilters);
     $("member-list-close").addEventListener("click",()=>$("member-list-dialog").close());
     document.querySelectorAll(".perspective-tab").forEach(tab=>tab.addEventListener("click",()=>{
