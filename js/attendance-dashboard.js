@@ -171,8 +171,9 @@
   function applyPerformancePeriod(months) {
     const range=dateRange(records);if(!range)return;
     const end=new Date(range.max+"T12:00:00");
-    const start=new Date(end);
-    start.setMonth(start.getMonth()-Number(months));
+    const targetMonth=new Date(end.getFullYear(),end.getMonth()-Number(months),1);
+    const lastDay=new Date(targetMonth.getFullYear(),targetMonth.getMonth()+1,0).getDate();
+    const start=new Date(targetMonth.getFullYear(),targetMonth.getMonth(),Math.min(end.getDate(),lastDay));
     $("attendance-start").value=iso(start);
     $("attendance-end").value=range.max;
     update();
