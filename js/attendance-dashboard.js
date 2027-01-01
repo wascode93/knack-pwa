@@ -7,7 +7,6 @@
   let records = [];
   let trendChart = null;
   let membershipChart = null;
-  let activeTrendMetric = "members";
   let churchChart = null;
   let homecellChart = null;
 
