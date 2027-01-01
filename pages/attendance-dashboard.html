@@ -45,14 +45,18 @@
           </div>
         </div>
       </section>
-      <section class="attendance-kpis">
-        <button type="button" class="attendance-kpi" id="metric-total-members"><span>Members in scope</span><strong id="kpi-total-members">—</strong><small>Click to view members</small></button>
-        <button type="button" class="attendance-kpi" id="metric-church-average"><span>Average Church attendance</span><strong id="kpi-church-average">—</strong><small>People per Sunday · view members</small></button>
-        <button type="button" class="attendance-kpi" id="metric-homecell-average"><span>Average Homecell attendance</span><strong id="kpi-homecell-average">—</strong><small>People per Sunday · view members</small></button>
-        <button type="button" class="attendance-kpi" id="metric-church-reach"><span>Church reach</span><strong id="kpi-church-reach">—</strong><small>Unique members · view list</small></button>
-        <button type="button" class="attendance-kpi" id="metric-homecell-reach"><span>Homecell reach</span><strong id="kpi-homecell-reach">—</strong><small>Unique members · view list</small></button>
-        <button type="button" class="attendance-kpi" id="metric-church-rate"><span>Church attendance rate</span><strong id="kpi-church-rate">—</strong><small>Reach as % of members · view list</small></button>
-        <button type="button" class="attendance-kpi" id="metric-homecell-rate"><span>Homecell attendance rate</span><strong id="kpi-homecell-rate">—</strong><small>Reach as % of members · view list</small></button>
+      <section class="attendance-kpis" aria-label="Attendance key performance indicators">
+        <div class="attendance-kpi-primary">
+          <button type="button" class="attendance-kpi" id="metric-total-members"><span class="kpi-icon" aria-hidden="true"><i class="bi bi-people"></i></span><span class="kpi-copy"><span>Members in scope</span><strong id="kpi-total-members">—</strong><small>Click to view members</small></span></button>
+          <button type="button" class="attendance-kpi" id="metric-church-average"><span class="kpi-icon" aria-hidden="true"><i class="bi bi-house-heart"></i></span><span class="kpi-copy"><span>Average Church attendance</span><strong id="kpi-church-average">—</strong><small>People per Sunday · view members</small></span></button>
+          <button type="button" class="attendance-kpi" id="metric-homecell-average"><span class="kpi-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span><span class="kpi-copy"><span>Average Homecell attendance</span><strong id="kpi-homecell-average">—</strong><small>People per Sunday · view members</small></span></button>
+        </div>
+        <div class="attendance-kpi-secondary">
+          <button type="button" class="attendance-kpi" id="metric-church-reach"><span>Church reach</span><strong id="kpi-church-reach">—</strong><small>Unique members · view list</small></button>
+          <button type="button" class="attendance-kpi" id="metric-homecell-reach"><span>Homecell reach</span><strong id="kpi-homecell-reach">—</strong><small>Unique members · view list</small></button>
+          <button type="button" class="attendance-kpi" id="metric-church-rate"><span>Church attendance rate</span><strong id="kpi-church-rate">—</strong><small>Reach as % of members · view list</small></button>
+          <button type="button" class="attendance-kpi" id="metric-homecell-rate"><span>Homecell attendance rate</span><strong id="kpi-homecell-rate">—</strong><small>Reach as % of members · view list</small></button>
+        </div>
       </section>
       <section class="church-health-signals" id="church-health-signals">
         <div class="health-signals-heading"><div><h2>Church health signals</h2><p>Month-on-month direction for membership and average attendance.</p></div><span class="health-signal-note">Directional indicators, not performance targets</span></div>
