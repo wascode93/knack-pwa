@@ -497,7 +497,11 @@
       if(activePerspective==="zone"&&!activeZone)activeZone=$("perspective-zone").value;
       if(activePerspective==="homecell"&&!activeHomecell)activeHomecell=$("perspective-homecell").value;
       syncPerspective();
-      if(activePerspective==="member"&&!activeMember)activeMember=$("perspective-member").value;
+      if(activePerspective==="member"&&!activeMember){
+        const memberSelect=$("perspective-member");
+        if(memberSelect.options.length>1)memberSelect.selectedIndex=1;
+        activeMember=memberSelect.value;
+      }
       update();
     }));
     $("perspective-zone").addEventListener("change",event=>{
