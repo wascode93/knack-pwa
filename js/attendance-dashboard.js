@@ -500,10 +500,18 @@
     $("metric-needs-attention").onclick=()=>showMemberList("Needs attention","No Church attendance in the latest four Sundays",attention);
     renderZoneSummary(people);renderHomecellSummary(people);renderCharts(filtered,start,end,m);$("attendance-status").classList.remove("error");
   }
+  function applyPerformancePeriod(months) {
+    const range=dateRange(records);if(!range)return;
+    const end=new Date(range.max+"T00:00:00");
+    const start=new Date(end.getFullYear(),end.getMonth()-(Number(months)-1),1);
+    $("attendance-start").value=iso(start);
+    $("attendance-end").value=range.max;
+    update();
+  }
   function resetFilters() {
     const range=dateRange(records);if(!range)return;
-    $("attendance-start").value=range.min.slice(0,4)+"-01-01";
-    $("attendance-end").value=range.max;
+    $("attendance-period").value="12";
+    applyPerformancePeriod(12);
     ["filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).value="");
     update();
   }
@@ -552,7 +560,11 @@
     }
   }
   document.addEventListener("DOMContentLoaded",()=>{
-    ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
+    ["attendance-start","attendance-end"].forEach(id=>$(id).addEventListener("change",()=>{$("attendance-period").value="custom";update();}));
+    $("attendance-period").addEventListener("change",event=>{
+      if(event.target.value!=="custom")applyPerformancePeriod(Number(event.target.value));
+    });
+    ["filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
     $("attendance-reset").addEventListener("click",resetFilters);
     $("member-list-close").addEventListener("click",()=>$("member-list-dialog").close());
     document.querySelectorAll(".perspective-tab").forEach(tab=>tab.addEventListener("click",()=>{
