@@ -258,13 +258,11 @@
     ["filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).value="");
     update();
   }
-  async function load(force) {
-    const button=$("attendance-refresh");
-    button.disabled=true;
+  async function load() {
     $("attendance-status").hidden=false;
     $("attendance-content").hidden=true;
     $("attendance-status").classList.remove("error");
-    $("attendance-status").innerHTML='<span class="spinner-border spinner-border-sm"></span> '+(force?"Refreshing":"Loading")+' attendance records…';
+    $("attendance-status").innerHTML='<span class="spinner-border spinner-border-sm"></span> Loading attendance records…';
 
     let cached = null;
     if (!force) {
@@ -273,7 +271,6 @@
         if (cached.records.length) {
           showRecords(cached.records);
           if (cacheIsFresh(cached.refreshedAt)) {
-            button.disabled = false;
             return;
           }
           $("attendance-status").hidden = false;
@@ -305,13 +302,10 @@
         $("attendance-status").textContent = "Unable to load attendance: " + error.message;
         console.error("Attendance dashboard load failed:", error);
       }
-    } finally {
-      button.disabled = false;
     }
   }
   document.addEventListener("DOMContentLoaded",()=>{
     ["attendance-start","attendance-end","filter-church","filter-zone-pastor","filter-zone-overseer","filter-zone-supervisor","filter-homecell-leader","filter-homecell"].forEach(id=>$(id).addEventListener("change",update));
-    $("attendance-refresh").addEventListener("click",()=>load(true));
     $("attendance-reset").addEventListener("click",resetFilters);
     load(false);
   });
