@@ -410,8 +410,36 @@
     $("trend-heading").textContent=activePerspective==="church"?"Church growth and attendance":activePerspective==="zone"?"Zone growth and attendance":activePerspective==="homecell"?"Homecell growth and attendance":"Member attendance history";
     $("trend-description").textContent=activePerspective==="church"?"Membership and average attendance trends across CRC.":activePerspective==="zone"?"Trends for the selected Zone.":activePerspective==="homecell"?"Trends for the selected Homecell.":"Church and Homecell attendance for the selected member.";
   }
+
+  function trendSignal(values) {
+    const valid=values.filter(value=>Number.isFinite(value));
+    if(valid.length<2)return {status:"Not enough data",kind:"neutral",change:null,latest:valid.at(-1)};
+    const previous=valid[valid.length-2],latest=valid[valid.length-1];
+    if(previous===0)return {status:latest>0?"Growing":"Stable",kind:latest>0?"positive":"neutral",change:null,latest};
+    const change=((latest-previous)/Math.abs(previous))*100;
+    if(change>1)return {status:"Growing",kind:"positive",change,latest};
+    if(change< -1)return {status:"Declining",kind:"negative",change,latest};
+    return {status:"Stable",kind:"neutral",change,latest};
+  }
+  function renderChurchHealthSignals(trend) {
+    const items=[
+      {key:"members",values:trend.uniqueChurchMembers},
+      {key:"church",values:trend.church},
+      {key:"homecell",values:trend.homecell}
+    ];
+    items.forEach(item=>{
+      const signal=trendSignal(item.values);
+      const value=Number.isFinite(signal.latest)?(item.key==="members"?Math.round(signal.latest).toLocaleString():signal.latest.toFixed(1)):"—";
+      const detail=signal.change===null?"Compared with previous available month":(signal.change>0?"+":"")+signal.change.toFixed(1)+"% vs previous month";
+      $("signal-"+item.key+"-value").textContent=value;
+      $("signal-"+item.key+"-detail").textContent=detail;
+      const status=$("signal-"+item.key+"-status");
+      status.textContent=signal.status;status.className="health-status "+signal.kind;
+    });
+  }
   function renderCharts(list,start,end,m) {
     const trend=monthlyTrend(list,start,end);
+    if(activePerspective==="church")renderChurchHealthSignals(trend);
     if(trendChart)trendChart.destroy();
     trendChart=new ApexCharts($("attendance-trend-chart"),{
       chart:{type:"line",height:290,toolbar:{show:false},fontFamily:"inherit",events:{dataPointSelection:(event,ctx,config)=>{

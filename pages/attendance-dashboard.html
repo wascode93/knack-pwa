@@ -59,6 +59,14 @@
         <button type="button" class="attendance-kpi" id="metric-church-rate"><span>Church attendance rate</span><strong id="kpi-church-rate">—</strong><small>Reach as % of members · view list</small></button>
         <button type="button" class="attendance-kpi" id="metric-homecell-rate"><span>Homecell attendance rate</span><strong id="kpi-homecell-rate">—</strong><small>Reach as % of members · view list</small></button>
       </section>
+      <section class="church-health-signals" id="church-health-signals">
+        <div class="health-signals-heading"><div><h2>Church health signals</h2><p>Month-on-month direction for membership and average attendance.</p></div><span class="health-signal-note">Directional indicators, not performance targets</span></div>
+        <div class="health-signal-grid">
+          <article class="health-signal-card"><span>Membership</span><strong id="signal-members-value">—</strong><small id="signal-members-detail">Waiting for trend data</small><b id="signal-members-status" class="health-status neutral">Not available</b></article>
+          <article class="health-signal-card"><span>Avg Church attendance</span><strong id="signal-church-value">—</strong><small id="signal-church-detail">Waiting for trend data</small><b id="signal-church-status" class="health-status neutral">Not available</b></article>
+          <article class="health-signal-card"><span>Avg Homecell attendance</span><strong id="signal-homecell-value">—</strong><small id="signal-homecell-detail">Waiting for trend data</small><b id="signal-homecell-status" class="health-status neutral">Not available</b></article>
+        </div>
+      </section>
       <section class="attendance-detail-grid">
         <article class="attendance-panel" id="needs-attention-panel"><div class="panel-heading"><div><h2>Needs attention</h2><p>Members with no recorded Church attendance in the latest four Sundays in the selected period.</p></div></div><button type="button" class="attention-summary" id="metric-needs-attention"><strong id="needs-attention-count">—</strong><span>members to follow up · view list</span></button></article>
         <article class="attendance-panel" id="zone-summary-panel"><div class="panel-heading"><div><h2>Zone performance</h2><p>Select a Zone to open its Homecell-level view.</p></div></div><div class="table-responsive"><table class="table zone-table"><thead><tr><th>Zone</th><th>Members</th><th>Church reach</th><th>Homecell reach</th><th>Signal</th></tr></thead><tbody id="zone-summary-body"></tbody></table></div></article>
