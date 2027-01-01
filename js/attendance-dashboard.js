@@ -168,36 +168,13 @@
     const dates=list.map(r=>r.date).filter(Boolean).sort();
     return dates.length?{min:dates[0],max:dates[dates.length-1]}:null;
   }
-  function optionsFor(id,key,label,source) {
-    const select=$(id),previous=select.value;
-    const values=[...new Set(source.map(record=>record[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-    select.replaceChildren(new Option(label,""));
-    values.forEach(value=>select.add(new Option(value,value)));
-    select.value=values.includes(previous)?previous:"";
-  }
-  const DASHBOARD_FILTERS=[
-    ["filter-church","church","All churches"],
-    ["filter-zone-pastor","zonePastor","All zone pastors"],
-    ["filter-zone-overseer","zoneOverseer","All zone overseers"],
-    ["filter-zone-supervisor","zoneSupervisor","All zone supervisors"],
-    ["filter-homecell","homecellName","All Homecells"]
-  ];
-  function refreshDashboardFilters() {
-    const start=$("attendance-start").value,end=$("attendance-end").value;
-    let scoped=records.filter(record=>(!start||record.date>=start)&&(!end||record.date<=end));
-    DASHBOARD_FILTERS.forEach(([id,key,label])=>{
-      optionsFor(id,key,label,scoped);
-      const selected=$(id).value;
-      if(selected)scoped=scoped.filter(record=>record[key]===selected);
-    });
-  }
   function applyPerformancePeriod(months) {
     const range=dateRange(records);if(!range)return;
     const end=new Date(range.max+"T12:00:00");
-    const start=new Date(end.getFullYear(),end.getMonth()-(Number(months)-1),1);
+    const start=new Date(end);
+    start.setMonth(start.getMonth()-Number(months));
     $("attendance-start").value=iso(start);
     $("attendance-end").value=range.max;
-    refreshDashboardFilters();
     update();
   }
   function fillPerspectiveSelect(id,items,placeholder,selected) {
@@ -207,7 +184,6 @@
     else select.value="";
   }
   function populateFilters() {
-    refreshDashboardFilters();
     const zones=[...new Set(records.map(r=>r.zoneOverseer).filter(Boolean))].sort();
     fillPerspectiveSelect("perspective-zone",zones.map(v=>({value:v,label:v})),"Choose a Zone",activeZone);
     activeZone=$("perspective-zone").value;
@@ -238,10 +214,8 @@
   }
   function getFiltered() {
     const start=$("attendance-start").value,end=$("attendance-end").value;
-    const filters=[["filter-church","church"],["filter-zone-pastor","zonePastor"],["filter-zone-overseer","zoneOverseer"],["filter-zone-supervisor","zoneSupervisor"],["filter-homecell","homecellName"]];
     return records.filter(r=>{
       const inDate=(!start||r.date>=start)&&(!end||r.date<=end);
-      const inExistingScope=filters.every(([id,key])=>!$(id).value||r[key]===$(id).value);
       // Preserve the parent scope at every level: Zone -> Homecell -> Member.
       const inZone=!activeZone||r.zoneOverseer===activeZone;
       const inHomecell=!activeHomecell||homecellKey(r)===activeHomecell;
@@ -249,7 +223,7 @@
         (activePerspective==="zone"&&inZone)||
         (activePerspective==="homecell"&&inZone&&inHomecell)||
         (activePerspective==="member"&&inZone&&inHomecell&&memberKey(r)===activeMember);
-      return inDate&&inExistingScope&&inPerspective;
+      return inDate&&inPerspective;
     });
   }
   function sundaysBetween(start,end) {
@@ -522,7 +496,6 @@
   }
   function resetFilters() {
     const range=dateRange(records);if(!range)return;
-    DASHBOARD_FILTERS.forEach(([id])=>$(id).value="");
     $("attendance-period").value="12";
     applyPerformancePeriod(12);
   }
@@ -576,15 +549,6 @@
     });
     ["attendance-start","attendance-end"].forEach(id=>$(id).addEventListener("change",()=>{
       $("attendance-period").value="custom";
-      refreshDashboardFilters();
-      update();
-    }));
-    DASHBOARD_FILTERS.forEach(([id],index)=>$(id).addEventListener("change",()=>{
-      // Rebuild this filter and every child from the current parent scope.
-      const previous=DASHBOARD_FILTERS.slice(index+1).map(([child])=>[child,$(child).value]);
-      refreshDashboardFilters();
-      previous.forEach(([child,value])=>{if([...$(child).options].some(option=>option.value===value))$(child).value=value;});
-      refreshDashboardFilters();
       update();
     }));
     $("attendance-reset").addEventListener("click",resetFilters);
