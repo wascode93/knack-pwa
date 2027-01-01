@@ -115,3 +115,46 @@
   .perspective-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
   .perspective-tab{min-width:0;padding:10px 8px;font-size:.88rem}
 }
+
+
+/* Step 2: primary and supporting KPI cards */
+.attendance-kpis{display:block;margin:20px 0 22px}
+.attendance-kpi-primary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.attendance-kpi-primary .attendance-kpi{
+  display:flex;align-items:center;gap:16px;min-height:150px;padding:20px;
+  border:1px solid #dfe7ec;border-radius:17px;text-align:left;
+  box-shadow:0 5px 18px rgba(23,43,77,.045);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease
+}
+.attendance-kpi-primary .attendance-kpi:hover,.attendance-kpi-primary .attendance-kpi:focus-visible{
+  border-color:#9bcfc3;box-shadow:0 9px 24px rgba(23,43,77,.08);transform:translateY(-2px);outline:none
+}
+.kpi-icon{display:grid;place-items:center;flex:0 0 68px;width:68px;height:68px;border-radius:16px;background:#e8f7f3;color:#12836c;font-size:1.8rem}
+.kpi-copy{display:block;min-width:0}
+.kpi-copy>span{display:block;color:#526174;font-size:.86rem;font-weight:700;line-height:1.35}
+.attendance-kpi-primary .attendance-kpi strong{margin:9px 0 4px;font-size:2.35rem;letter-spacing:-1px}
+.attendance-kpi-primary .attendance-kpi small{font-size:.76rem}
+.attendance-kpi-secondary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:13px}
+.attendance-kpi-secondary .attendance-kpi{
+  min-height:112px;padding:15px 17px;border-radius:14px;text-align:left;
+  box-shadow:0 3px 12px rgba(23,43,77,.03);transition:border-color .16s ease,transform .16s ease
+}
+.attendance-kpi-secondary .attendance-kpi:hover,.attendance-kpi-secondary .attendance-kpi:focus-visible{
+  border-color:#9bcfc3;transform:translateY(-2px);outline:none
+}
+.attendance-kpi-secondary .attendance-kpi span{font-size:.76rem}
+.attendance-kpi-secondary .attendance-kpi strong{margin:8px 0 4px;font-size:1.75rem}
+.attendance-kpi-secondary .attendance-kpi small{font-size:.7rem}
+@media(max-width:900px){
+  .attendance-kpi-primary{grid-template-columns:1fr}
+  .attendance-kpi-primary .attendance-kpi{min-height:116px}
+  .attendance-kpi-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .attendance-kpi-primary .attendance-kpi{gap:13px;padding:16px}
+  .kpi-icon{flex-basis:54px;width:54px;height:54px;font-size:1.45rem;border-radius:13px}
+  .attendance-kpi-primary .attendance-kpi strong{font-size:2rem}
+  .attendance-kpi-secondary{gap:9px}
+  .attendance-kpi-secondary .attendance-kpi{padding:12px;min-height:104px}
+  .attendance-kpi-secondary .attendance-kpi strong{font-size:1.55rem}
+}
