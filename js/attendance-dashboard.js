@@ -176,6 +176,7 @@
     const start=new Date(targetMonth.getFullYear(),targetMonth.getMonth(),Math.min(end.getDate(),lastDay));
     $("attendance-start").value=iso(start);
     $("attendance-end").value=range.max;
+    syncPerspective();
     update();
   }
   function fillPerspectiveSelect(id,items,placeholder,selected) {
@@ -198,11 +199,12 @@
   }
   function memberKey(record) { return record.memberId || record.memberName; }
   function recordForHomecell(key) {
-    const scoped=activeZone?records.filter(record=>record.zoneOverseer===activeZone):records;
+    const inPeriod=periodRecords();
+    const scoped=activeZone?inPeriod.filter(record=>record.zoneOverseer===activeZone):inPeriod;
     return scoped.find(record=>homecellKey(record)===key)||null;
   }
   function recordForMember(key) {
-    let scoped=records.filter(record=>memberKey(record)===key);
+    let scoped=periodRecords().filter(record=>memberKey(record)===key);
     if(activeZone)scoped=scoped.filter(record=>record.zoneOverseer===activeZone);
     if(activeHomecell)scoped=scoped.filter(record=>homecellKey(record)===activeHomecell);
     return scoped[0]||null;
@@ -365,7 +367,8 @@
     if(!groups.size){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="No Homecell data in this selection.";row.append(cell);body.append(row);}
   }
   function refreshHomecellChoices() {
-    const scoped=activeZone?records.filter(record=>record.zoneOverseer===activeZone):records;
+    const inPeriod=periodRecords();
+    const scoped=activeZone?inPeriod.filter(record=>record.zoneOverseer===activeZone):inPeriod;
     const unique=new Map();
     scoped.filter(record=>record.homecellName).forEach(record=>{
       const key=homecellKey(record);
@@ -375,7 +378,7 @@
     activeHomecell=$("perspective-homecell").value;
   }
   function refreshMemberChoices() {
-    let scoped=records;
+    let scoped=periodRecords();
     if(activeHomecell)scoped=scoped.filter(record=>homecellKey(record)===activeHomecell&&(!activeZone||record.zoneOverseer===activeZone));
     else if(activeZone)scoped=scoped.filter(record=>record.zoneOverseer===activeZone);
     const members=[...new Map(scoped.map(record=>[memberKey(record),{value:memberKey(record),label:record.memberName}])).values()].sort((a,b)=>a.label.localeCompare(b.label));
