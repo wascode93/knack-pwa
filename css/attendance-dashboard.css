@@ -38,3 +38,14 @@
 .member-list-items li strong{color:#284f7b;font-size:.9rem}.member-list-items li small{color:#8290a2;font-size:.75rem}.member-list-empty{color:#718096}
 @media(max-width:800px){.attendance-detail-grid{grid-template-columns:1fr}}
 
+
+.health-perspectives{margin:0 0 18px;padding:16px 18px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 5px 20px rgba(23,43,77,.04)}
+.perspective-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.perspective-tab{flex:1;min-width:105px;border:1px solid #dce3ec;border-radius:10px;background:#fff;padding:11px 16px;color:#526174;font-weight:700;white-space:nowrap}
+.perspective-tab.active{background:#172b4d;border-color:#172b4d;color:#fff}
+.perspective-context{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding-top:13px;border-top:1px solid #edf1f5}
+.perspective-breadcrumb{font-size:.9rem;font-weight:700;color:#284f7b}
+.perspective-selectors{display:flex;gap:10px;flex-wrap:wrap}
+.perspective-selectors label{min-width:180px;color:#64748b;font-size:.75rem;font-weight:650}
+.perspective-selectors select{margin-top:4px;min-height:38px;font-size:.85rem}
+@media(max-width:600px){.perspective-context{align-items:stretch;flex-direction:column}.perspective-selectors label{flex:1;min-width:140px}}

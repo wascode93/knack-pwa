@@ -20,6 +20,22 @@
     </section>
     <div id="attendance-status" class="attendance-status" role="status"><span class="spinner-border spinner-border-sm"></span> Loading attendance records…</div>
     <section id="attendance-content" hidden>
+      <section class="health-perspectives" aria-label="Church health perspectives">
+        <div class="perspective-tabs" role="tablist" aria-label="Health perspective">
+          <button type="button" class="perspective-tab active" data-perspective="church" role="tab" aria-selected="true">Church</button>
+          <button type="button" class="perspective-tab" data-perspective="zone" role="tab" aria-selected="false">Zone</button>
+          <button type="button" class="perspective-tab" data-perspective="homecell" role="tab" aria-selected="false">Homecell</button>
+          <button type="button" class="perspective-tab" data-perspective="member" role="tab" aria-selected="false">Member</button>
+        </div>
+        <div class="perspective-context">
+          <div class="perspective-breadcrumb" id="perspective-breadcrumb">Church overview</div>
+          <div class="perspective-selectors">
+            <label id="perspective-zone-wrap" hidden>Zone<select id="perspective-zone" class="form-select"></select></label>
+            <label id="perspective-homecell-wrap" hidden>Homecell<select id="perspective-homecell" class="form-select"></select></label>
+            <label id="perspective-member-wrap" hidden>Member<select id="perspective-member" class="form-select"></select></label>
+          </div>
+        </div>
+      </section>
       <section class="attendance-filters">
         <div class="filter-heading"><div><h2>Dashboard filters</h2><p>Choose a date range and leadership scope.</p></div><button id="attendance-reset" class="btn btn-link">Reset filters</button></div>
         <div class="row g-3">
@@ -44,10 +60,11 @@
         <button type="button" class="attendance-kpi" id="metric-homecell-rate"><span>Homecell attendance rate</span><strong id="kpi-homecell-rate">—</strong><small>Reach as % of members · view list</small></button>
       </section>
       <section class="attendance-detail-grid">
-        <article class="attendance-panel"><div class="panel-heading"><div><h2>Needs attention</h2><p>Members with no recorded Church attendance in the latest four Sundays in the selected period.</p></div></div><button type="button" class="attention-summary" id="metric-needs-attention"><strong id="needs-attention-count">—</strong><span>members to follow up · view list</span></button></article>
-        <article class="attendance-panel"><div class="panel-heading"><div><h2>Zones</h2><p>Attendance reach by Zone Overseer. Select a row to see its members.</p></div></div><div class="table-responsive"><table class="table zone-table"><thead><tr><th>Zone Overseer</th><th>Members</th><th>Church</th><th>Homecell</th><th>Status</th></tr></thead><tbody id="zone-summary-body"></tbody></table></div></article>
+        <article class="attendance-panel" id="needs-attention-panel"><div class="panel-heading"><div><h2>Needs attention</h2><p>Members with no recorded Church attendance in the latest four Sundays in the selected period.</p></div></div><button type="button" class="attention-summary" id="metric-needs-attention"><strong id="needs-attention-count">—</strong><span>members to follow up · view list</span></button></article>
+        <article class="attendance-panel" id="zone-summary-panel"><div class="panel-heading"><div><h2>Zone performance</h2><p>Select a Zone to open its Homecell-level view.</p></div></div><div class="table-responsive"><table class="table zone-table"><thead><tr><th>Zone</th><th>Members</th><th>Church reach</th><th>Homecell reach</th><th>Signal</th></tr></thead><tbody id="zone-summary-body"></tbody></table></div></article>
+        <article class="attendance-panel" id="homecell-summary-panel"><div class="panel-heading"><div><h2>Homecell performance</h2><p>Compare Homecells in the current organisational scope. Select one to drill down.</p></div></div><div class="table-responsive"><table class="table zone-table"><thead><tr><th>Homecell</th><th>Members</th><th>Church reach</th><th>Homecell reach</th><th>Signal</th></tr></thead><tbody id="homecell-summary-body"></tbody></table></div></article>
       </section>
-      <section class="attendance-panel"><div class="panel-heading"><div><h2>Attendance trend</h2><p>Average attendance per Sunday, grouped by month.</p></div></div><div id="attendance-trend-chart" class="attendance-chart"></div></section>
+      <section class="attendance-panel"><div class="panel-heading"><div><h2 id="trend-heading">Church growth and attendance</h2><p id="trend-description">Membership and average attendance trends across CRC.</p></div></div><div id="attendance-trend-chart" class="attendance-chart"></div></section>
       <section class="consistency-grid">
         <article class="attendance-panel"><div class="panel-heading"><div><h2>Church consistency</h2><p>Members grouped by attendance consistency.</p></div></div><div id="church-consistency-chart" class="attendance-chart consistency-chart"></div></article>
         <article class="attendance-panel"><div class="panel-heading"><div><h2>Homecell consistency</h2><p>Members grouped by attendance consistency.</p></div></div><div id="homecell-consistency-chart" class="attendance-chart consistency-chart"></div></article>
