@@ -176,6 +176,7 @@
     const start=new Date(targetMonth.getFullYear(),targetMonth.getMonth(),Math.min(end.getDate(),lastDay));
     $("attendance-start").value=iso(start);
     $("attendance-end").value=range.max;
+    syncPerspective();
     update();
   }
   function fillPerspectiveSelect(id,items,placeholder,selected) {
@@ -184,8 +185,13 @@
     if(items.some(item=>item.value===selected))select.value=selected;
     else select.value="";
   }
+  function periodRecords() {
+    const start=$("attendance-start").value,end=$("attendance-end").value;
+    return records.filter(record=>(!start||record.date>=start)&&(!end||record.date<=end));
+  }
   function populateFilters() {
-    const zones=[...new Set(records.map(r=>r.zoneOverseer).filter(Boolean))].sort();
+    const scoped=periodRecords();
+    const zones=[...new Set(scoped.map(r=>r.zoneOverseer).filter(Boolean))].sort();
     fillPerspectiveSelect("perspective-zone",zones.map(v=>({value:v,label:v})),"Choose a Zone",activeZone);
     activeZone=$("perspective-zone").value;
     refreshHomecellChoices();
@@ -198,7 +204,8 @@
   }
   function memberKey(record) { return record.memberId || record.memberName; }
   function recordForHomecell(key) {
-    const scoped=activeZone?records.filter(record=>record.zoneOverseer===activeZone):records;
+    let scoped=periodRecords();
+    if(activeZone)scoped=scoped.filter(record=>record.zoneOverseer===activeZone);
     return scoped.find(record=>homecellKey(record)===key)||null;
   }
   function recordForMember(key) {
@@ -375,7 +382,7 @@
     activeHomecell=$("perspective-homecell").value;
   }
   function refreshMemberChoices() {
-    let scoped=records;
+    let scoped=periodRecords();
     if(activeHomecell)scoped=scoped.filter(record=>homecellKey(record)===activeHomecell&&(!activeZone||record.zoneOverseer===activeZone));
     else if(activeZone)scoped=scoped.filter(record=>record.zoneOverseer===activeZone);
     const members=[...new Map(scoped.map(record=>[memberKey(record),{value:memberKey(record),label:record.memberName}])).values()].sort((a,b)=>a.label.localeCompare(b.label));
@@ -550,6 +557,7 @@
     });
     ["attendance-start","attendance-end"].forEach(id=>$(id).addEventListener("change",()=>{
       $("attendance-period").value="custom";
+      syncPerspective();
       update();
     }));
     $("attendance-reset").addEventListener("click",resetFilters);
