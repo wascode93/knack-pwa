@@ -1,0 +1,24 @@
+.attendance-wrap{max-width:1100px;padding-top:34px;padding-bottom:48px}
+.attendance-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:8px 0 26px}
+.attendance-heading h1{margin:5px 0 7px;color:var(--bs-heading-color,#172b4d);font-size:clamp(1.7rem,4vw,2.25rem);font-weight:750;letter-spacing:-.7px}
+.attendance-heading p,.filter-heading p,.panel-heading p{margin:0;color:#718096;font-size:.9rem}
+.attendance-status{padding:18px 20px;border:1px solid #dce4ee;border-radius:14px;background:#fff;color:#526174;display:flex;align-items:center;gap:10px}
+.attendance-status.error{color:#a83232;border-color:#f1caca;background:#fff8f8}
+.attendance-filters,.attendance-panel{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 5px 20px rgba(23,43,77,.045)}
+.filter-heading,.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.filter-heading h2,.panel-heading h2{font-size:1.05rem;font-weight:700;color:#172b4d;margin:0 0 4px}
+.attendance-filters label{display:block;margin-bottom:6px;color:#526174;font-size:.78rem;font-weight:650}
+.attendance-filters .form-control,.attendance-filters .form-select{min-height:42px;border-color:#dce3ec;font-size:.88rem}
+.period-note{margin-top:13px;color:#78869a;font-size:.78rem}
+.attendance-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.attendance-kpi{min-height:126px;padding:18px;border:1px solid #e2e8f0;border-radius:15px;background:#fff;box-shadow:0 5px 20px rgba(23,43,77,.04)}
+.attendance-kpi span{display:block;color:#64748b;font-size:.8rem;font-weight:650;line-height:1.35}
+.attendance-kpi strong{display:block;margin:12px 0 3px;color:#172b4d;font-size:2rem;line-height:1;font-weight:750}
+.attendance-kpi small{color:#8a96a7;font-size:.72rem}
+.attendance-panel{margin-bottom:16px}
+.attendance-chart{min-height:280px}
+.consistency-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.consistency-chart{min-height:300px}
+.attendance-footnote{padding:4px 2px 0;color:#8490a0;font-size:.76rem}
+@media(max-width:800px){.attendance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.consistency-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.attendance-wrap{padding-top:22px}.attendance-heading{align-items:flex-start;flex-direction:column}.attendance-heading .btn{width:100%}.attendance-kpi{padding:14px;min-height:116px}.attendance-kpi strong{font-size:1.7rem}.attendance-filters,.attendance-panel{padding:15px}}
