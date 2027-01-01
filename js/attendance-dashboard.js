@@ -217,10 +217,13 @@
     return records.filter(r=>{
       const inDate=(!start||r.date>=start)&&(!end||r.date<=end);
       const inExistingScope=filters.every(([id,key])=>!$(id).value||r[key]===$(id).value);
+      // Apply organisational scope from the top down: Zone, then Homecell, then Member.
+      const inZone=!activeZone||r.zoneOverseer===activeZone;
+      const inHomecell=!activeHomecell||homecellKey(r)===activeHomecell;
       const inPerspective=activePerspective==="church"||
-        (activePerspective==="zone"&&r.zoneOverseer===activeZone)||
-        (activePerspective==="homecell"&&homecellKey(r)===activeHomecell)||
-        (activePerspective==="member"&&memberKey(r)===activeMember);
+        (activePerspective==="zone"&&inZone)||
+        (activePerspective==="homecell"&&inZone&&inHomecell)||
+        (activePerspective==="member"&&inZone&&inHomecell&&memberKey(r)===activeMember);
       return inDate&&inExistingScope&&inPerspective;
     });
   }
