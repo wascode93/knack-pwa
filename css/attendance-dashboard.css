@@ -22,3 +22,18 @@
 .attendance-footnote{padding:4px 2px 0;color:#8490a0;font-size:.76rem}
 @media(max-width:800px){.attendance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.consistency-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.attendance-wrap{padding-top:22px}.attendance-heading{align-items:flex-start;flex-direction:column}.attendance-heading .btn{width:100%}.attendance-kpi{padding:14px;min-height:116px}.attendance-kpi strong{font-size:1.7rem}.attendance-filters,.attendance-panel{padding:15px}}
+
+.attendance-kpi{width:100%;text-align:left;color:inherit;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.attendance-kpi:hover,.attendance-kpi:focus-visible{border-color:#8aa9d0;transform:translateY(-2px);outline:none}
+.attendance-detail-grid{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,2fr);gap:16px;margin:0 0 16px}
+.attention-summary{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px solid #f0d7d7;border-radius:12px;background:#fff8f8;color:#9f2f3e;text-align:left}
+.attention-summary strong{font-size:2rem}.attention-summary span{font-weight:650}
+.zone-table{margin:0;font-size:.88rem}.zone-table th{color:#64748b;font-size:.76rem;white-space:nowrap}.zone-table td{vertical-align:middle}.zone-table tbody tr[role=button]{cursor:pointer}.zone-table tbody tr[role=button]:hover{background:#f5f8fc}.zone-name{color:#285f96;font-weight:700}
+.member-list-dialog{width:min(560px,calc(100% - 28px));max-height:min(78vh,760px);padding:22px;border:0;border-radius:16px;box-shadow:0 18px 60px rgba(15,23,42,.25)}
+.member-list-dialog::backdrop{background:rgba(15,23,42,.48)}
+.member-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.member-dialog-heading h2{margin:0;color:#172b4d;font-size:1.2rem}.member-dialog-heading p{margin:5px 0 0;color:#718096;font-size:.85rem}
+.member-list-items{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
+.member-list-items li{display:flex;flex-direction:column;gap:3px;padding:10px 2px;border-bottom:1px solid #edf1f5}
+.member-list-items li strong{color:#284f7b;font-size:.9rem}.member-list-items li small{color:#8290a2;font-size:.75rem}.member-list-empty{color:#718096}
+@media(max-width:800px){.attendance-detail-grid{grid-template-columns:1fr}}

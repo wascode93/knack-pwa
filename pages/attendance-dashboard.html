@@ -35,10 +35,17 @@
         <div id="attendance-period-note" class="period-note"></div>
       </section>
       <section class="attendance-kpis">
-        <article class="attendance-kpi"><span>Average Church attendance</span><strong id="kpi-church-average">—</strong><small>People per Sunday</small></article>
-        <article class="attendance-kpi"><span>Average Homecell attendance</span><strong id="kpi-homecell-average">—</strong><small>People per Sunday</small></article>
-        <article class="attendance-kpi"><span>Church reach</span><strong id="kpi-church-reach">—</strong><small>Unique members attending</small></article>
-        <article class="attendance-kpi"><span>Homecell reach</span><strong id="kpi-homecell-reach">—</strong><small>Unique members attending</small></article>
+        <button type="button" class="attendance-kpi" id="metric-total-members"><span>Members in scope</span><strong id="kpi-total-members">—</strong><small>Click to view members</small></button>
+        <button type="button" class="attendance-kpi" id="metric-church-average"><span>Average Church attendance</span><strong id="kpi-church-average">—</strong><small>People per Sunday · view members</small></button>
+        <button type="button" class="attendance-kpi" id="metric-homecell-average"><span>Average Homecell attendance</span><strong id="kpi-homecell-average">—</strong><small>People per Sunday · view members</small></button>
+        <button type="button" class="attendance-kpi" id="metric-church-reach"><span>Church reach</span><strong id="kpi-church-reach">—</strong><small>Unique members · view list</small></button>
+        <button type="button" class="attendance-kpi" id="metric-homecell-reach"><span>Homecell reach</span><strong id="kpi-homecell-reach">—</strong><small>Unique members · view list</small></button>
+        <button type="button" class="attendance-kpi" id="metric-church-rate"><span>Church attendance rate</span><strong id="kpi-church-rate">—</strong><small>Reach as % of members · view list</small></button>
+        <button type="button" class="attendance-kpi" id="metric-homecell-rate"><span>Homecell attendance rate</span><strong id="kpi-homecell-rate">—</strong><small>Reach as % of members · view list</small></button>
+      </section>
+      <section class="attendance-detail-grid">
+        <article class="attendance-panel"><div class="panel-heading"><div><h2>Needs attention</h2><p>Members with no recorded Church attendance in the latest four Sundays in the selected period.</p></div></div><button type="button" class="attention-summary" id="metric-needs-attention"><strong id="needs-attention-count">—</strong><span>members to follow up · view list</span></button></article>
+        <article class="attendance-panel"><div class="panel-heading"><div><h2>Zones</h2><p>Attendance reach by Zone Overseer. Select a row to see its members.</p></div></div><div class="table-responsive"><table class="table zone-table"><thead><tr><th>Zone Overseer</th><th>Members</th><th>Church</th><th>Homecell</th><th>Status</th></tr></thead><tbody id="zone-summary-body"></tbody></table></div></article>
       </section>
       <section class="attendance-panel"><div class="panel-heading"><div><h2>Attendance trend</h2><p>Average attendance per Sunday, grouped by month.</p></div></div><div id="attendance-trend-chart" class="attendance-chart"></div></section>
       <section class="consistency-grid">
@@ -48,6 +55,11 @@
       <div class="attendance-footnote" id="attendance-footnote"></div>
     </section>
   </main>
+  <dialog id="member-list-dialog" class="member-list-dialog" aria-labelledby="member-list-title">
+    <div class="member-dialog-heading"><div><h2 id="member-list-title">Members</h2><p id="member-list-description"></p></div><button type="button" id="member-list-close" class="btn btn-sm btn-outline-secondary">Close</button></div>
+    <input id="member-list-search" class="form-control mb-3" type="search" placeholder="Search members" aria-label="Search members">
+    <ul id="member-list-items" class="member-list-items"></ul>
+  </dialog>
   <footer class="app-footer"><span>CRC PORTAL</span><span>YOUR WORKSPACE</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
   <script src="../js/header.js"></script>
