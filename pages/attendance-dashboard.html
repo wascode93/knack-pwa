@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b4d">
+  <title>Attendance Dashboard | CRC Portal</title>
+  <link rel="manifest" href="../manifest.json">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../css/header.css">
+  <link rel="stylesheet" href="../css/attendance-dashboard.css">
+</head>
+<body>
+  <div id="app-header" data-header-src="../components/header.html"></div>
+  <main class="container attendance-wrap">
+    <section class="attendance-heading">
+      <div><span class="eyebrow">CHURCH HEALTH</span><h1>Attendance Dashboard</h1><p>Understand attendance, reach and consistency across CRC.</p></div>
+      <button id="attendance-refresh" class="btn btn-outline-primary"><i class="bi bi-arrow-clockwise"></i> Refresh data</button>
+    </section>
+    <div id="attendance-status" class="attendance-status" role="status"><span class="spinner-border spinner-border-sm"></span> Loading attendance records…</div>
+    <section id="attendance-content" hidden>
+      <section class="attendance-filters">
+        <div class="filter-heading"><div><h2>Dashboard filters</h2><p>Choose a date range and leadership scope.</p></div><button id="attendance-reset" class="btn btn-link">Reset filters</button></div>
+        <div class="row g-3">
+          <div class="col-6 col-lg-3"><label for="attendance-start">From</label><input id="attendance-start" class="form-control" type="date"></div>
+          <div class="col-6 col-lg-3"><label for="attendance-end">To</label><input id="attendance-end" class="form-control" type="date"></div>
+          <div class="col-6 col-lg-3"><label for="filter-church">Church</label><select id="filter-church" class="form-select"><option value="">All churches</option></select></div>
+          <div class="col-6 col-lg-3"><label for="filter-zone-pastor">Zone Pastor</label><select id="filter-zone-pastor" class="form-select"><option value="">All zone pastors</option></select></div>
+          <div class="col-6 col-lg-3"><label for="filter-zone-overseer">Zone Overseer</label><select id="filter-zone-overseer" class="form-select"><option value="">All zone overseers</option></select></div>
+          <div class="col-6 col-lg-3"><label for="filter-zone-supervisor">Zone Supervisor</label><select id="filter-zone-supervisor" class="form-select"><option value="">All zone supervisors</option></select></div>
+          <div class="col-6 col-lg-3"><label for="filter-homecell-leader">Homecell Leader</label><select id="filter-homecell-leader" class="form-select"><option value="">All Homecell leaders</option></select></div>
+          <div class="col-6 col-lg-3"><label for="filter-homecell">Homecell</label><select id="filter-homecell" class="form-select"><option value="">All Homecells</option></select></div>
+        </div>
+        <div id="attendance-period-note" class="period-note"></div>
+      </section>
+      <section class="attendance-kpis">
+        <article class="attendance-kpi"><span>Average Church attendance</span><strong id="kpi-church-average">—</strong><small>People per Sunday</small></article>
+        <article class="attendance-kpi"><span>Average Homecell attendance</span><strong id="kpi-homecell-average">—</strong><small>People per Sunday</small></article>
+        <article class="attendance-kpi"><span>Church reach</span><strong id="kpi-church-reach">—</strong><small>Unique members attending</small></article>
+        <article class="attendance-kpi"><span>Homecell reach</span><strong id="kpi-homecell-reach">—</strong><small>Unique members attending</small></article>
+      </section>
+      <section class="attendance-panel"><div class="panel-heading"><div><h2>Attendance trend</h2><p>Average attendance per Sunday, grouped by month.</p></div></div><div id="attendance-trend-chart" class="attendance-chart"></div></section>
+      <section class="consistency-grid">
+        <article class="attendance-panel"><div class="panel-heading"><div><h2>Church consistency</h2><p>Members grouped by attendance consistency.</p></div></div><div id="church-consistency-chart" class="attendance-chart consistency-chart"></div></article>
+        <article class="attendance-panel"><div class="panel-heading"><div><h2>Homecell consistency</h2><p>Members grouped by attendance consistency.</p></div></div><div id="homecell-consistency-chart" class="attendance-chart consistency-chart"></div></article>
+      </section>
+      <div class="attendance-footnote" id="attendance-footnote"></div>
+    </section>
+  </main>
+  <footer class="app-footer"><span>CRC PORTAL</span><span>YOUR WORKSPACE</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <script src="../js/header.js"></script>
+  <script src="../js/homecell-data.js"></script>
+  <script src="../js/attendance-dashboard.js"></script>
+</body>
+</html>
