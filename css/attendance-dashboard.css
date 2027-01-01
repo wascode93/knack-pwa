@@ -183,3 +183,55 @@
   .attendance-kpi-primary .kpi-icon{flex-basis:54px;width:54px;height:54px}
   .attendance-kpi-primary .kpi-icon .bi{font-size:1.6rem!important}
 }
+
+
+/* Step 3: Church health signal cards */
+.church-health-signals{
+  margin:22px 0 20px;
+  padding:21px 22px 22px;
+  border:1px solid #dfe9e7;
+  border-radius:18px;
+  background:linear-gradient(135deg,#f5fbf9 0%,#fff 72%);
+  box-shadow:0 5px 18px rgba(23,43,77,.035)
+}
+.health-signals-heading{align-items:center;margin-bottom:17px}
+.health-signals-heading h2{font-size:1.2rem;letter-spacing:-.25px}
+.health-signals-heading p{font-size:.86rem;line-height:1.5}
+.health-signal-note{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 10px;border:1px solid #dce9e5;border-radius:999px;
+  background:#fff;color:#688078;font-size:.72rem;font-weight:650;white-space:nowrap
+}
+.health-signal-note:before{
+  content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#7aa99b
+}
+.health-signal-grid{gap:13px}
+.health-signal-card{
+  position:relative;min-height:166px;gap:9px;padding:19px 19px 17px;
+  overflow:hidden;border:1px solid #e0e9e7;border-radius:15px;
+  background:#fff;box-shadow:0 4px 14px rgba(23,43,77,.035)
+}
+.health-signal-card:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#c8d9d4
+}
+.health-signal-card:nth-child(1):before{background:#3b9c83}
+.health-signal-card:nth-child(2):before{background:#4b8fbd}
+.health-signal-card:nth-child(3):before{background:#8a79bb}
+.health-signal-card>span{font-size:.83rem;color:#526174}
+.health-signal-card strong{margin-top:2px;color:#172b4d;font-size:2rem;font-weight:780;letter-spacing:-.7px}
+.health-signal-card small{min-height:18px;color:#8290a0;font-size:.77rem}
+.health-status{
+  align-items:center;gap:6px;margin-top:3px;padding:6px 10px;
+  border:1px solid transparent;border-radius:999px;font-size:.73rem;font-weight:750
+}
+.health-status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.health-status.positive{background:#eaf6f0;border-color:#d5ecdf;color:#287b55}
+.health-status.negative{background:#fff1ef;border-color:#f5dcd8;color:#a9473d}
+.health-status.neutral{background:#f0f3f6;border-color:#e3e8ed;color:#667789}
+@media(max-width:700px){
+  .church-health-signals{padding:17px 15px}
+  .health-signals-heading{align-items:flex-start;flex-direction:column}
+  .health-signal-grid{grid-template-columns:1fr}
+  .health-signal-card{min-height:0;padding:16px 17px}
+  .health-signal-card strong{font-size:1.8rem}
+}
