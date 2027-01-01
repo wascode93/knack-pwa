@@ -337,13 +337,20 @@
       const signal=home<40?"Review":home<65?"Watch":"Steady";
       const row=document.createElement("tr");row.tabIndex=0;row.setAttribute("role","button");
       [group.name,String(group.members.length),church+"%",home+"%",signal].forEach((value,index)=>{const cell=document.createElement("td");cell.textContent=value;if(index===0)cell.className="zone-name";row.append(cell);});
-      const open=()=>{activeHomecell=group.name;activePerspective="homecell";syncPerspective();update();};
+      const open=()=>{activeHomecell=group.name;activeZone=(records.find(record=>record.homecellName===group.name)||{}).zoneOverseer||activeZone;activePerspective="homecell";syncPerspective();update();};
       row.addEventListener("click",open);row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
       body.append(row);
     });
     if(!groups.size){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="No Homecell data in this selection.";row.append(cell);body.append(row);}
   }
+  function refreshHomecellChoices() {
+    const scoped=activeZone?records.filter(record=>record.zoneOverseer===activeZone):records;
+    const values=[...new Set(scoped.map(record=>record.homecellName).filter(Boolean))].sort();
+    fillPerspectiveSelect("perspective-homecell",values.map(value=>({value,label:value})),"Choose a Homecell",activeHomecell);
+    activeHomecell=$("perspective-homecell").value;
+  }
   function syncPerspective() {
+    if(activePerspective==="zone"&&activeZone)refreshHomecellChoices();
     document.querySelectorAll(".perspective-tab").forEach(tab=>{
       const selected=tab.dataset.perspective===activePerspective;
       tab.classList.toggle("active",selected);tab.setAttribute("aria-selected",String(selected));
@@ -483,7 +490,7 @@
       if(activePerspective==="member"&&!activeMember)activeMember=$("perspective-member").value;
       syncPerspective();update();
     }));
-    $("perspective-zone").addEventListener("change",event=>{activeZone=event.target.value;activePerspective="zone";syncPerspective();update();});
+    $("perspective-zone").addEventListener("change",event=>{activeZone=event.target.value;activeHomecell="";activePerspective="zone";syncPerspective();update();});
     $("perspective-homecell").addEventListener("change",event=>{activeHomecell=event.target.value;activePerspective="homecell";syncPerspective();update();});
     $("perspective-member").addEventListener("change",event=>{activeMember=event.target.value;activePerspective="member";syncPerspective();update();});
 
