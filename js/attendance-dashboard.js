@@ -209,7 +209,7 @@
     return scoped.find(record=>homecellKey(record)===key)||null;
   }
   function recordForMember(key) {
-    let scoped=records.filter(record=>memberKey(record)===key);
+    let scoped=periodRecords().filter(record=>memberKey(record)===key);
     if(activeZone)scoped=scoped.filter(record=>record.zoneOverseer===activeZone);
     if(activeHomecell)scoped=scoped.filter(record=>homecellKey(record)===activeHomecell);
     return scoped[0]||null;
@@ -372,7 +372,8 @@
     if(!groups.size){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="No Homecell data in this selection.";row.append(cell);body.append(row);}
   }
   function refreshHomecellChoices() {
-    const scoped=activeZone?records.filter(record=>record.zoneOverseer===activeZone):records;
+    const inPeriod=periodRecords();
+    const scoped=activeZone?inPeriod.filter(record=>record.zoneOverseer===activeZone):inPeriod;
     const unique=new Map();
     scoped.filter(record=>record.homecellName).forEach(record=>{
       const key=homecellKey(record);
