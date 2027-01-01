@@ -61,7 +61,7 @@
     return {id:r.id,memberId:member.id,memberName:member.name || plain(r[FIELD.member]) || "Unknown member",date:date?iso(date):"",attendance:attendance.map(x=>String(x).trim()).filter(Boolean),homecellId:homecell.id,homecellName:homecell.name,...names};
   }
   async function fetchAttendance() {
-    if(!window.HomecellData) throw new Error("The shared Knack data module did not load.");
+    if (typeof HomecellData === "undefined") throw new Error("The shared Knack data module did not load.");
     await HomecellData.getAccessToken();
     const rows=await HomecellData.fetchAllRecords(OBJECT_KEY);
     return rows.map(toRecord).filter(r=>r.date);
