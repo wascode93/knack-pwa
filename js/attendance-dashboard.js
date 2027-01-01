@@ -41,6 +41,11 @@
   }
   function dateValue(value) {
     if(!value) return null;
+    // Knack date raw values are objects; use date_formatted (DD/MM/YYYY)
+    // before falling back to the raw date property.
+    if (typeof value === "object" && !Array.isArray(value)) {
+      value = value.date_formatted || value.date || value.value || "";
+    }
     const s=plain(value);
     let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     if(m) return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));
