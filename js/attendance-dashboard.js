@@ -179,7 +179,7 @@
     const select=$(id);select.replaceChildren(new Option(placeholder,""));
     items.forEach(item=>select.add(new Option(item.label,item.value)));
     if(items.some(item=>item.value===selected))select.value=selected;
-    else if(items.length){select.value=items[0].value;}
+    else select.value="";
   }
   function populateFilters() {
     optionsFor("filter-church","church","All churches");
@@ -493,10 +493,12 @@
     $("member-list-close").addEventListener("click",()=>$("member-list-dialog").close());
     document.querySelectorAll(".perspective-tab").forEach(tab=>tab.addEventListener("click",()=>{
       activePerspective=tab.dataset.perspective;
+      if(activePerspective==="church"){activeZone="";activeHomecell="";activeMember="";}
       if(activePerspective==="zone"&&!activeZone)activeZone=$("perspective-zone").value;
       if(activePerspective==="homecell"&&!activeHomecell)activeHomecell=$("perspective-homecell").value;
+      syncPerspective();
       if(activePerspective==="member"&&!activeMember)activeMember=$("perspective-member").value;
-      syncPerspective();update();
+      update();
     }));
     $("perspective-zone").addEventListener("change",event=>{
       activeZone=event.target.value;activeHomecell="";activeMember="";
