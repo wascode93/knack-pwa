@@ -189,14 +189,10 @@
     optionsFor("filter-homecell-leader","homecellLeader","All Homecell leaders");
     optionsFor("filter-homecell","homecellName","All Homecells");
     const zones=[...new Set(records.map(r=>r.zoneOverseer).filter(Boolean))].sort();
-    const homecells=[...new Set(records.map(r=>r.homecellName).filter(Boolean))].sort();
-    const members=[...new Map(records.map(r=>[r.memberId||r.memberName,{value:r.memberId||r.memberName,label:r.memberName}])).values()].sort((a,b)=>a.label.localeCompare(b.label));
     fillPerspectiveSelect("perspective-zone",zones.map(v=>({value:v,label:v})),"Choose a Zone",activeZone);
     activeZone=$("perspective-zone").value;
-    fillPerspectiveSelect("perspective-homecell",homecells.map(v=>({value:v,label:v})),"Choose a Homecell",activeHomecell);
-    activeHomecell=$("perspective-homecell").value;
-    fillPerspectiveSelect("perspective-member",members,"Choose a member",activeMember);
-    activeMember=$("perspective-member").value;
+    refreshHomecellChoices();
+    refreshMemberChoices();
   }
   function getFiltered() {
     const start=$("attendance-start").value,end=$("attendance-end").value;
@@ -349,8 +345,17 @@
     fillPerspectiveSelect("perspective-homecell",values.map(value=>({value,label:value})),"Choose a Homecell",activeHomecell);
     activeHomecell=$("perspective-homecell").value;
   }
+  function refreshMemberChoices() {
+    let scoped=records;
+    if(activeHomecell) scoped=scoped.filter(record=>record.homecellName===activeHomecell);
+    else if(activeZone) scoped=scoped.filter(record=>record.zoneOverseer===activeZone);
+    const members=[...new Map(scoped.map(record=>[record.memberId||record.memberName,{value:record.memberId||record.memberName,label:record.memberName}])).values()].sort((a,b)=>a.label.localeCompare(b.label));
+    fillPerspectiveSelect("perspective-member",members,"Choose a member",activeMember);
+    activeMember=$("perspective-member").value;
+  }
   function syncPerspective() {
-    if(activePerspective==="zone"&&activeZone)refreshHomecellChoices();
+    if(activePerspective==="zone"||activePerspective==="homecell")refreshHomecellChoices();
+    refreshMemberChoices();
     if(activePerspective==="homecell"&&activeHomecell){
       activeZone=(records.find(record=>record.homecellName===activeHomecell)||{}).zoneOverseer||activeZone;
     }
@@ -493,8 +498,17 @@
       if(activePerspective==="member"&&!activeMember)activeMember=$("perspective-member").value;
       syncPerspective();update();
     }));
-    $("perspective-zone").addEventListener("change",event=>{activeZone=event.target.value;activeHomecell="";activePerspective="zone";syncPerspective();update();});
-    $("perspective-homecell").addEventListener("change",event=>{activeHomecell=event.target.value;activePerspective="homecell";syncPerspective();update();});
+    $("perspective-zone").addEventListener("change",event=>{
+      activeZone=event.target.value;activeHomecell="";activeMember="";
+      activePerspective="zone";syncPerspective();update();
+    });
+    $("perspective-homecell").addEventListener("change",event=>{
+      activeHomecell=event.target.value;
+      const homecellRecord=records.find(record=>record.homecellName===activeHomecell);
+      if(homecellRecord)activeZone=homecellRecord.zoneOverseer||activeZone;
+      activeMember="";
+      activePerspective="homecell";syncPerspective();update();
+    });
     $("perspective-member").addEventListener("change",event=>{activeMember=event.target.value;activePerspective="member";syncPerspective();update();});
 
     syncPerspective();
