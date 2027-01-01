@@ -180,7 +180,6 @@
     ["filter-zone-pastor","zonePastor","All zone pastors"],
     ["filter-zone-overseer","zoneOverseer","All zone overseers"],
     ["filter-zone-supervisor","zoneSupervisor","All zone supervisors"],
-    ["filter-homecell-leader","homecellLeader","All Homecell leaders"],
     ["filter-homecell","homecellName","All Homecells"]
   ];
   function refreshDashboardFilters() {
@@ -239,7 +238,7 @@
   }
   function getFiltered() {
     const start=$("attendance-start").value,end=$("attendance-end").value;
-    const filters=[["filter-church","church"],["filter-zone-pastor","zonePastor"],["filter-zone-overseer","zoneOverseer"],["filter-zone-supervisor","zoneSupervisor"],["filter-homecell-leader","homecellLeader"],["filter-homecell","homecellName"]];
+    const filters=[["filter-church","church"],["filter-zone-pastor","zonePastor"],["filter-zone-overseer","zoneOverseer"],["filter-zone-supervisor","zoneSupervisor"],["filter-homecell","homecellName"]];
     return records.filter(r=>{
       const inDate=(!start||r.date>=start)&&(!end||r.date<=end);
       const inExistingScope=filters.every(([id,key])=>!$(id).value||r[key]===$(id).value);
