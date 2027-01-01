@@ -179,6 +179,10 @@
     syncPerspective();
     update();
   }
+  function periodRecords() {
+    const start=$("attendance-start").value,end=$("attendance-end").value;
+    return records.filter(record=>(!start||record.date>=start)&&(!end||record.date<=end));
+  }
   function fillPerspectiveSelect(id,items,placeholder,selected) {
     const select=$(id);select.replaceChildren(new Option(placeholder,""));
     items.forEach(item=>select.add(new Option(item.label,item.value)));
@@ -186,7 +190,7 @@
     else select.value="";
   }
   function populateFilters() {
-    const zones=[...new Set(records.map(r=>r.zoneOverseer).filter(Boolean))].sort();
+    const zones=[...new Set(periodRecords().map(r=>r.zoneOverseer).filter(Boolean))].sort();
     fillPerspectiveSelect("perspective-zone",zones.map(v=>({value:v,label:v})),"Choose a Zone",activeZone);
     activeZone=$("perspective-zone").value;
     refreshHomecellChoices();
