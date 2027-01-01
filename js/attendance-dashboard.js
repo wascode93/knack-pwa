@@ -179,6 +179,10 @@
     syncPerspective();
     update();
   }
+  function periodRecords() {
+    const start=$("attendance-start").value,end=$("attendance-end").value;
+    return records.filter(record=>(!start||record.date>=start)&&(!end||record.date<=end));
+  }
   function fillPerspectiveSelect(id,items,placeholder,selected) {
     const select=$(id);select.replaceChildren(new Option(placeholder,""));
     items.forEach(item=>select.add(new Option(item.label,item.value)));
